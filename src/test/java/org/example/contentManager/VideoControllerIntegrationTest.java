@@ -120,4 +120,23 @@ class VideoControllerIntegrationTest {
 
         assertThat(videoRepository.existsById(video.getId())).isFalse();
     }
+
+    @Test
+    @DisplayName("PUT /api/v1/videos/{id} - Создание видео при отсутствии (201, upsert)")
+    void putVideo_whenNotExists_createsAndReturns201() throws Exception {
+        VideoRequestDto newDto = VideoRequestDto.builder()
+                .title("Видео через PUT")
+                .url("https://videos.example.com/put.mp4")
+                .durationSeconds(500)
+                .build();
+
+        mockMvc.perform(put("/api/v1/videos/7777")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(newDto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id", is(7777)))
+                .andExpect(jsonPath("$.title", is("Видео через PUT")));
+
+        assertThat(videoRepository.existsById(7777L)).isTrue();
+    }
 }

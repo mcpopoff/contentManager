@@ -16,6 +16,32 @@ services:
       timeout: 3s
       retries: 5
 
+  mongodb:
+    image: 'mongo:7.0'
+    container_name: contentmanager-mongodb
+    environment:
+      MONGO_INITDB_DATABASE: content_manager
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: 'redis:7-alpine'
+    container_name: contentmanager-redis
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
   app:
     labels:
       org.springframework.boot.ignore: "true"
@@ -26,14 +52,23 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     ports:
       - '8080:8080'
     environment:
+      SPRING_PROFILES_ACTIVE: staging
       DB_URL: jdbc:postgresql://postgres:5432/content_manager
       DB_USERNAME: myuser
       DB_PASSWORD: secret
+      MONGO_URI: mongodb://mongodb:27017/content_manager
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
       SERVER_PORT: 8080
       SPRING_DOCKER_COMPOSE_ENABLED: "false"
 
 volumes:
   postgres_data:
+  mongodb_data:

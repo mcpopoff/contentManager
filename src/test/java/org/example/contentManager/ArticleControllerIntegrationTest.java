@@ -150,4 +150,31 @@ class ArticleControllerIntegrationTest {
 
         assertThat(articleRepository.existsById(saved.getId())).isFalse();
     }
+
+    @Test
+    @DisplayName("PUT /api/v1/articles/{id} - Создание статьи при отсутствии ресурса (201, upsert)")
+    void putArticle_whenNotExists_createsAndReturns201() throws Exception {
+        ArticleRequestDto newDto = ArticleRequestDto.builder()
+                .title("Новая статья через PUT")
+                .content("Контент созданный через PUT запрос")
+                .author("Тестер")
+                .publishedAt(Instant.parse("2026-11-14T12:00:00Z"))
+                .build();
+
+        mockMvc.perform(put("/api/v1/articles/8888")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(newDto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id", is(8888)))
+                .andExpect(jsonPath("$.title", is("Новая статья через PUT")));
+
+        assertThat(articleRepository.existsById(8888L)).isTrue();
+    }
+
+    @Test
+    @DisplayName("DELETE /api/v1/articles/{id} - Идемпотентность (повторное удаление возвращает 204)")
+    void deleteArticle_isIdempotent() throws Exception {
+        mockMvc.perform(delete("/api/v1/articles/99999"))
+                .andExpect(status().isNoContent());
+    }
 }

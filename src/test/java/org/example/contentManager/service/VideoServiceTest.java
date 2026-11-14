@@ -1,9 +1,11 @@
 package org.example.contentManager.service;
 
+import org.example.contentManager.dto.UpsertResult;
 import org.example.contentManager.dto.VideoRequestDto;
 import org.example.contentManager.dto.VideoResponseDto;
 import org.example.contentManager.entity.Video;
 import org.example.contentManager.exception.ResourceNotFoundException;
+import org.example.contentManager.repository.CommentRepository;
 import org.example.contentManager.repository.VideoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -19,6 +21,10 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -28,6 +34,12 @@ class VideoServiceTest {
 
     @Mock
     private VideoRepository videoRepository;
+
+    @Mock
+    private CommentRepository commentRepository;
+
+    @Mock
+    private ContentStatsService contentStatsService;
 
     @InjectMocks
     private VideoService videoService;
@@ -64,7 +76,7 @@ class VideoServiceTest {
     }
 
     @Test
-    @DisplayName("Получение видео по ID: успешный возврат DTO")
+    @DisplayName("Получение видео по ID: успешный возврат DTO и учет просмотра в Redis")
     void getVideoById_whenFound_returnsDto() {
         when(videoRepository.findById(1L)).thenReturn(Optional.of(video));
 
@@ -74,6 +86,7 @@ class VideoServiceTest {
         assertThat(result.getId()).isEqualTo(1L);
         assertThat(result.getDurationSeconds()).isEqualTo(1800);
         verify(videoRepository).findById(1L);
+        verify(contentStatsService).recordView("VIDEO", 1L);
     }
 
     @Test
@@ -101,8 +114,8 @@ class VideoServiceTest {
     }
 
     @Test
-    @DisplayName("Обновление видео: успешное обновление данных")
-    void updateVideo_whenFound_updates() {
+    @DisplayName("PUT видео: успешное обновление существующего видео")
+    void putVideo_whenFound_updates() {
         VideoRequestDto updateDto = VideoRequestDto.builder()
                 .title("Новое видео")
                 .url("https://example.com/new.mp4")
@@ -112,32 +125,53 @@ class VideoServiceTest {
         when(videoRepository.findById(1L)).thenReturn(Optional.of(video));
         when(videoRepository.save(any(Video.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        VideoResponseDto result = videoService.updateVideo(1L, updateDto);
+        UpsertResult<VideoResponseDto> result = videoService.putVideo(1L, updateDto);
 
-        assertThat(result.getTitle()).isEqualTo("Новое видео");
-        assertThat(result.getDurationSeconds()).isEqualTo(2400);
+        assertThat(result.isCreated()).isFalse();
+        assertThat(result.getData().getTitle()).isEqualTo("Новое видео");
+        assertThat(result.getData().getDurationSeconds()).isEqualTo(2400);
         verify(videoRepository).save(video);
     }
 
     @Test
-    @DisplayName("Удаление видео: успешное удаление")
+    @DisplayName("PUT видео: создание видео при отсутствии (isCreated = true, upsert)")
+    void putVideo_whenNotFound_creates() {
+        Video createdVideo = Video.builder()
+                .id(999L)
+                .title(requestDto.getTitle())
+                .url(requestDto.getUrl())
+                .durationSeconds(requestDto.getDurationSeconds())
+                .build();
+
+        when(videoRepository.findById(999L))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(createdVideo));
+
+        UpsertResult<VideoResponseDto> result = videoService.putVideo(999L, requestDto);
+
+        assertThat(result.isCreated()).isTrue();
+        assertThat(result.getData().getId()).isEqualTo(999L);
+        verify(videoRepository).upsertWithId(eq(999L), anyString(), anyString(), anyInt());
+    }
+
+    @Test
+    @DisplayName("Удаление видео: успешное удаление и очистка комментариев")
     void deleteVideo_whenFound_deletes() {
         when(videoRepository.existsById(1L)).thenReturn(true);
 
         videoService.deleteVideo(1L);
 
         verify(videoRepository).deleteById(1L);
+        verify(commentRepository).deleteAllByContentTypeAndContentId("VIDEO", 1L);
     }
 
     @Test
-    @DisplayName("Удаление видео: ошибка при отсутствии")
-    void deleteVideo_whenNotFound_throwsException() {
+    @DisplayName("Идемпотентное удаление видео: не падает при отсутствии")
+    void deleteVideo_whenNotFound_isIdempotent() {
         when(videoRepository.existsById(999L)).thenReturn(false);
 
-        assertThatThrownBy(() -> videoService.deleteVideo(999L))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining("Видео с id 999 не найдено");
+        videoService.deleteVideo(999L);
 
-        verify(videoRepository, never()).deleteById(any());
+        verify(videoRepository, never()).deleteById(anyLong());
     }
 }

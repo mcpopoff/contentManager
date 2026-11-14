@@ -2,9 +2,11 @@ package org.example.contentManager.service;
 
 import org.example.contentManager.dto.ArticleRequestDto;
 import org.example.contentManager.dto.ArticleResponseDto;
+import org.example.contentManager.dto.UpsertResult;
 import org.example.contentManager.entity.Article;
 import org.example.contentManager.exception.ResourceNotFoundException;
 import org.example.contentManager.repository.ArticleRepository;
+import org.example.contentManager.repository.CommentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -29,6 +34,12 @@ class ArticleServiceTest {
 
     @Mock
     private ArticleRepository articleRepository;
+
+    @Mock
+    private CommentRepository commentRepository;
+
+    @Mock
+    private ContentStatsService contentStatsService;
 
     @InjectMocks
     private ArticleService articleService;
@@ -67,7 +78,7 @@ class ArticleServiceTest {
     }
 
     @Test
-    @DisplayName("Получение статьи по ID: успешный возврат DTO")
+    @DisplayName("Получение статьи по ID: успешный возврат DTO и учет просмотра в Redis")
     void getArticleById_whenFound_returnsDto() {
         when(articleRepository.findById(1L)).thenReturn(Optional.of(article));
 
@@ -77,6 +88,7 @@ class ArticleServiceTest {
         assertThat(result.getId()).isEqualTo(1L);
         assertThat(result.getTitle()).isEqualTo("Тестовая статья");
         verify(articleRepository).findById(1L);
+        verify(contentStatsService).recordView("ARTICLE", 1L);
     }
 
     @Test
@@ -105,8 +117,8 @@ class ArticleServiceTest {
     }
 
     @Test
-    @DisplayName("Обновление статьи: успешное изменение полей")
-    void updateArticle_whenFound_updatesAndReturnsDto() {
+    @DisplayName("PUT статьи: успешное обновление существующей статьи (isCreated = false)")
+    void putArticle_whenFound_updatesAndReturnsDto() {
         ArticleRequestDto updateDto = ArticleRequestDto.builder()
                 .title("Обновленный заголовок")
                 .content("Обновленный текст")
@@ -117,45 +129,56 @@ class ArticleServiceTest {
         when(articleRepository.findById(1L)).thenReturn(Optional.of(article));
         when(articleRepository.save(any(Article.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        ArticleResponseDto result = articleService.updateArticle(1L, updateDto);
+        UpsertResult<ArticleResponseDto> result = articleService.putArticle(1L, updateDto);
 
-        assertThat(result.getTitle()).isEqualTo("Обновленный заголовок");
-        assertThat(result.getContent()).isEqualTo("Обновленный текст");
-        assertThat(result.getAuthor()).isEqualTo("Новый автор");
+        assertThat(result.isCreated()).isFalse();
+        assertThat(result.getData().getTitle()).isEqualTo("Обновленный заголовок");
+        assertThat(result.getData().getContent()).isEqualTo("Обновленный текст");
+        assertThat(result.getData().getAuthor()).isEqualTo("Новый автор");
         verify(articleRepository).save(article);
     }
 
     @Test
-    @DisplayName("Обновление статьи: выброс исключения, если статья не найдена")
-    void updateArticle_whenNotFound_throwsException() {
-        when(articleRepository.findById(999L)).thenReturn(Optional.empty());
+    @DisplayName("PUT статьи: создание статьи при отсутствии (isCreated = true, upsert)")
+    void putArticle_whenNotFound_createsAndReturnsDto() {
+        Article createdArticle = Article.builder()
+                .id(999L)
+                .title(requestDto.getTitle())
+                .content(requestDto.getContent())
+                .author(requestDto.getAuthor())
+                .publishedAt(requestDto.getPublishedAt())
+                .build();
 
-        assertThatThrownBy(() -> articleService.updateArticle(999L, requestDto))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining("Статья с id 999 не найдена");
+        when(articleRepository.findById(999L))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(createdArticle));
 
-        verify(articleRepository, never()).save(any());
+        UpsertResult<ArticleResponseDto> result = articleService.putArticle(999L, requestDto);
+
+        assertThat(result.isCreated()).isTrue();
+        assertThat(result.getData().getId()).isEqualTo(999L);
+        assertThat(result.getData().getTitle()).isEqualTo(requestDto.getTitle());
+        verify(articleRepository).upsertWithId(eq(999L), anyString(), anyString(), anyString(), any());
     }
 
     @Test
-    @DisplayName("Удаление статьи: успешный вызов deleteById")
+    @DisplayName("Удаление статьи: успешный вызов deleteById и удаление комментариев")
     void deleteArticle_whenFound_deletesSuccessfully() {
         when(articleRepository.existsById(1L)).thenReturn(true);
 
         articleService.deleteArticle(1L);
 
         verify(articleRepository).deleteById(1L);
+        verify(commentRepository).deleteAllByContentTypeAndContentId("ARTICLE", 1L);
     }
 
     @Test
-    @DisplayName("Удаление статьи: выброс исключения при несуществующем ID")
-    void deleteArticle_whenNotFound_throwsException() {
+    @DisplayName("Идемпотентное удаление статьи: не падает в ошибку, если ресурс не найден")
+    void deleteArticle_whenNotFound_isIdempotent() {
         when(articleRepository.existsById(999L)).thenReturn(false);
 
-        assertThatThrownBy(() -> articleService.deleteArticle(999L))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining("Статья с id 999 не найдена");
+        articleService.deleteArticle(999L);
 
-        verify(articleRepository, never()).deleteById(any());
+        verify(articleRepository, never()).deleteById(anyLong());
     }
 }

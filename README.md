@@ -1,71 +1,120 @@
 # Система управления контентом для мультиформатного медиапортала (Content Manager)
 
-Итоговый проект по разработке бэкенд-приложения на **Java 21** и **Spring Boot** с использованием **PostgreSQL**, **Flyway**, **Docker Compose** и **Swagger/OpenAPI**.
+Итоговый проект по разработке бэкенд-приложения на **Java 21** и **Spring Boot** с использованием **PostgreSQL**, **Flyway**, **MongoDB**, **Redis**, **Docker Compose** и **Swagger/OpenAPI**.
 
 ---
 
 ## 📌 Описание проекта
 
-Приложение представляет собой RESTful API для медиапортала, поддерживающее управление тремя типами контента:
+Приложение представляет собой RESTful API для медиапортала, поддерживающее управление контентом, комментариями, кэшированием и статистикой:
 1. **Статьи (Articles)**: заголовок, текст, автор, дата публикации.
 2. **Видео (Videos)**: заголовок, URL видеофайла, длительность в секундах.
-3. **Подкасты и их эпизоды (Podcasts & Episodes)**:
+3. **Подкасты и эпизоды (Podcasts & Episodes)**:
    - **Подкаст**: заголовок, список эпизодов.
-   - **Эпизод подкаста**: номер выпуска, заголовок, URL аудиозаписи, длительность в секундах, внешний ключ на подкаст (`podcast_id`) с каскадным удалением.
+   - **Эпизод подкаста**: номер выпуска, заголовок, URL аудиозаписи, длительность в секундах, внешний ключ `episode.podcast_id` с каскадным удалением.
+4. **Комментарии в MongoDB**:
+   - Древовидная структура комментариев и вложенных ответов любой глубины для любого типа контента (`ARTICLE`, `VIDEO`, `PODCAST`, `EPISODE`).
+   - Гибкая схема документов (MongoDB schemaless): поддержка произвольных метаданных (`rating`, `device`, `tags`, `pinned`, `badges`).
+5. **Рейтинг популярного контента и кэширование в Redis**:
+   - Сбор статистики просмотров и расчет рейтинга через **Redis Sorted Sets** (`ZSET`): топ-10 материалов за текущий час (`content:views:hour:YYYYMMDDHH`) и за все время (`content:views:total`).
+   - Быстрый доступ к данным через Spring Cache (`@Cacheable`) с хранением сериализованного JSON в Redis и своевременной инвалидацией (`@CacheEvict`) при обновлении (`PUT`) и удалении (`DELETE`).
+6. **Управление тестовыми данными для профиля Staging**:
+   - Генерация сбалансированных тестовых данных (по 10 статей, видео и подкастов, для каждого подкаста от 2 до 7 эпизодов, комментарии в MongoDB и просмотры в Redis).
+   - Полная очистка БД PostgreSQL, MongoDB и кэшей Redis одной командой.
 
 ---
 
 ## 🛠 Технологический стек
 
 - **Язык**: Java 21
-- **Фреймворк**: Spring Boot (Spring Web, Spring Data JPA, Spring Validation)
-- **СУБД**: PostgreSQL
-- **Миграции**: Flyway
+- **Фреймворк**: Spring Boot (Spring WebMvc, Spring Data JPA, Spring Data MongoDB, Spring Data Redis, Spring Cache, Spring Validation)
+- **Реляционная БД**: PostgreSQL 16 (с миграциями Flyway)
+- **Документная БД**: MongoDB 7.0 (хранение и сборка дерева комментариев)
+- **Кэш и In-Memory структура**: Redis 7 (Sorted Sets для топа просмотров + кэш `@Cacheable`)
 - **Документация**: Springdoc OpenAPI / Swagger UI (OpenAPI 3.0)
-- **Контейнеризация**: Docker & Docker Compose
-- **Тестирование**: JUnit 5, Mockito, MockMvc, AssertJ (45 тестов: модульные и интеграционные)
-- **Сборщик**: Apache Maven (Maven Wrapper)
+- **Контейнеризация**: Docker & Docker Compose (мультистейдж сборка Eclipse Temurin 21)
+- **Тестирование**: JUnit 5, Mockito, MockMvc, AssertJ (**64 теста: модульные и интеграционные**)
+- **Логирование**: SLF4J / Logback (логирование всех входящих REST-запросов и параметров)
+- **Сборщик**: Apache Maven (Maven Wrapper 3.9.9)
+
+---
+
+## ⚙️ Профили Spring (Profiles)
+
+В проекте настроены два профиля:
+1. `staging` (**активен по умолчанию**):
+   - Включен подробный вывод SQL-запросов Hibernate (`spring.jpa.show-sql: true`, `format_sql: true`).
+   - Уровень логирования: `DEBUG` для пакетов приложения.
+   - **Доступен контроллер тестовых данных**: `/api/v1/staging/data/*` (`seed` и `clear`) благодаря аннотации `@Profile({"staging", "dev", "test"})`.
+2. `production`:
+   - Отключен вывод SQL в консоль (`spring.jpa.show-sql: false`).
+   - Уровень логирования: `INFO` (минимизация накладных расходов).
+   - Контроллер наполнения/очистки тестовых данных отключен в целях безопасности.
+
+### Переключение профиля:
+- **В `compose.yaml`**: задается через переменную окружения `SPRING_PROFILES_ACTIVE: staging` (или `production`).
+- **В `application.yaml`**: значение по умолчанию берется из переменной `${APP_PROFILE:staging}`.
+- **При локальном запуске**:
+  ```bash
+  ./mvnw spring-boot:run -Dspring-boot.run.profiles=production
+  ```
+
+---
+
+## 🔄 Идемпотентность API методов и соглашение PUT
+
+В соответствии с RFC 7231 / RFC 9110:
+- **`GET`**: безопасный и идемпотентный метод чтения.
+- **`PUT` (`putArticle`, `putVideo`, `putPodcast`, `putEpisode`)**:
+  - Реализует семантику **UPSERT**:
+    - Если ресурс с переданным `ID` существует — обновляет его поля и возвращает **`200 OK`**.
+    - Если ресурс с переданным `ID` отсутствует — создает новый ресурс с данным `ID` и возвращает **`201 Created`**.
+  - Повторный вызов PUT с тем же телом не меняет состояние сервера и возвращает одинаковый результат (100% идемпотентность).
+- **`DELETE`**:
+  - Идемпотентный метод: при удалении существующего ресурса он удаляется, а при повторном вызове сервер возвращает **`204 No Content`** без ошибки 404, так как желаемое состояние (отсутствие ресурса) уже достигнуто.
+
+---
+
+## 🛡 Валидация входных данных и обработка ошибок
+
+- Валидация входных данных строго вынесена в **Request DTO** классы с использованием Jakarta Validation:
+  - `@NotBlank`, `@Size(max = ...)` для текстовых полей;
+  - `@NotNull`, `@Positive` для идентификаторов, номеров эпизодов и длительностей;
+  - `@PastOrPresent` для даты публикации статей;
+  - Активируется аннотацией `@Valid` на параметрах `@RequestBody` во всех контроллерах.
+- **Централизованный `GlobalExceptionHandler`**:
+  - Возвращает единообразный DTO `ErrorResponseDto`: `timestamp`, `status`, `error`, `message`, `path`, `details`.
+  - При ошибках валидации возвращает **`400 Bad Request`** со списком некорректных полей в `details`.
+  - При запросе несуществующего ресурса через GET возвращает **`404 Not Found`**.
+  - При непредвиденных исключениях возвращает **`500 Internal Server Error`**.
 
 ---
 
 ## 📋 Требования к окружению
 
-- **Установленный Docker** (версия 24+) и **Docker Compose** (версия 2.20+)
-- *(Опционально для локального запуска без Docker)*: **JDK 21**
+- **Docker** (версия 24+) и **Docker Compose** (версия 2.20+)
+- *(Опционально для сборки без Docker)*: **JDK 21**
 
 ---
 
-## 🚀 Запуск приложения
+## 🚀 Запуск приложения одной командой
 
-### Способ 1: Запуск в Docker Compose (рекомендуемый для проверки)
-
-Приложение и база данных PostgreSQL запускаются одной командой:
+Все компоненты (**PostgreSQL**, **MongoDB**, **Redis**, **App**) запускаются одной командой:
 
 ```bash
-docker compose up --build
+docker compose up --build -d
 ```
 
-После старта контейнеров:
+После старта контейнеров доступны:
 - **Базовый адрес API**: `http://localhost:8080`
 - **Документация Swagger UI**: `http://localhost:8080/swagger-ui.html`
 - **OpenAPI спецификация (JSON)**: `http://localhost:8080/v3/api-docs`
-
-### Способ 2: Локальный запуск через Maven Wrapper
-
-Если у вас установлен JDK 21:
-```powershell
-# Windows
-.\mvnw.cmd spring-boot:run
-
-# Linux / macOS
-./mvnw spring-boot:run
-```
 
 ---
 
 ## 🛑 Остановка приложения
 
-Для остановки контейнеров и освобождения ресурсов:
+Для остановки контейнеров и очистки томов:
 
 ```bash
 docker compose down -v
@@ -73,171 +122,127 @@ docker compose down -v
 
 ---
 
-## 🧪 Запуск автоматических тестов
+## 🧪 Автоматические тесты
 
-В проекте реализовано **45 тестов**, покрывающих:
-- Модульные тесты сервисного слоя (`ArticleServiceTest`, `VideoServiceTest`, `PodcastServiceTest`, `EpisodeServiceTest`);
-- Интеграционные тесты API с валидацией, обработкой 404/400 и проверкой каскадного удаления (`ArticleControllerIntegrationTest`, `VideoControllerIntegrationTest`, `PodcastAndEpisodeIntegrationTest`).
+В проекте реализовано **64 автоматических теста**:
+- Модульные тесты сервисов с Mockito:
+  - `ArticleServiceTest` (8 тестов)
+  - `VideoServiceTest` (7 тестов)
+  - `PodcastServiceTest` (7 тестов)
+  - `EpisodeServiceTest` (9 тестов)
+  - `CommentServiceTest` (5 тестов — MongoDB)
+  - `ContentStatsServiceTest` (3 теста — Redis)
+  - `StagingDataServiceTest` (2 теста — Staging)
+- Интеграционные тесты с MockMvc и реальными базами данных:
+  - `ArticleControllerIntegrationTest` (8 тестов — CRUD, upsert PUT, идемпотентный DELETE, 400, 404)
+  - `VideoControllerIntegrationTest` (5 тестов — CRUD, upsert PUT, идемпотентный DELETE, валидация)
+  - `PodcastAndEpisodeIntegrationTest` (3 теста — подкасты, эпизоды, каскадное удаление)
+  - `CommentControllerIntegrationTest` (1 комплексный тест — создание, вложенные ответы, дерево, удаление)
+  - `StatsControllerIntegrationTest` (1 тест — фиксация просмотров, топ-рейтинг в Redis)
+  - `StagingDataControllerIntegrationTest` (1 тест — полный цикл seed & clear)
+  - `ContentManagerApplicationTests` (1 тест — поднятие контекста Spring Boot)
 
-Команда запуска тестов:
+Запуск тестов:
 ```powershell
+# Windows
 .\mvnw.cmd test
+
+# Linux / macOS
+./mvnw test
 ```
 
 ---
 
 ## 📬 Postman-коллекция
 
-В репозитории подготовлена полная коллекция запросов для всех эндпоинтов:
+В репозитории подготовлена полная коллекция запросов:
 📁 [`postman/content_manager_api.postman_collection.json`](file:///f:/urfu/1/java/contentManager/postman/content_manager_api.postman_collection.json)
 
-Для использования:
-1. Откройте Postman.
-2. Нажмите **Import** и выберите файл коллекции.
-3. Коллекция уже содержит предустановленные переменные `baseUrl`, тела запросов и сценарии успешных и негативных кейсов.
+Содержит папки:
+1. `0. Управление данными Staging` (seed и clear)
+2. `1. Статьи (Articles)` (CRUD, PUT upsert, DELETE)
+3. `2. Видео (Videos)` (CRUD, PUT upsert, DELETE)
+4. `3. Подкасты и эпизоды (Podcasts & Episodes)` (CRUD, каскадное удаление)
+5. `4. Комментарии MongoDB (Comments)` (корневой комментарий, вложенные ответы, получение дерева, гибкие метаданные)
+6. `5. Статистика и рейтинг Redis (Stats & Popular)` (фиксация просмотров, топ за час, топ за все время)
+7. `6. Ошибки и валидация (Negative cases)` (400 validation, 404 not found)
 
 ---
 
 ## 🎬 Демонстрационный сценарий (cURL)
 
-Ниже представлен пошаговый сценарий для проверки всех функций API.
+После запуска приложения выполните пошаговый демонстрационный сценарий:
 
-### 1. Работа со статьями
-
-#### 1.1 Создание статьи (POST /api/v1/articles)
+### Шаг 1. Наполнение БД тестовыми данными (Staging)
 ```bash
-curl -X POST http://localhost:8080/api/v1/articles \
+curl -X POST http://localhost:8080/api/v1/staging/data/seed
+```
+*Ответ: сгенерировано 10 статей, 10 видео, 10 подкастов (с 2-7 эпизодами каждый), 20 комментариев в MongoDB и просмотры в Redis.*
+
+### Шаг 2. Получение рейтинга популярного контента из Redis (Топ за час)
+```bash
+curl -s "http://localhost:8080/api/v1/stats/popular?limit=5&window=hour"
+```
+
+### Шаг 3. Получение дерева комментариев из MongoDB для статьи #1
+```bash
+curl -s "http://localhost:8080/api/v1/comments/tree?contentType=ARTICLE&contentId=1"
+```
+
+### Шаг 4. Добавление вложенного ответа на комментарий (MongoDB)
+```bash
+curl -X POST http://localhost:8080/api/v1/comments/ROOT_COMMENT_ID/replies \
   -H "Content-Type: application/json" \
   -d '{
-    "title": "Введение в архитектуру Spring Boot",
-    "content": "Полное руководство по разработке масштабируемых систем.",
-    "author": "Иван Петров",
+    "author": "Анна",
+    "text": "Отличное дополнение к материалу!",
+    "metadata": {"device": "tablet"}
+  }'
+```
+
+### Шаг 5. Проверка идемпотентного PUT (Upsert статьи с новым ID 999)
+```bash
+curl -X PUT http://localhost:8080/api/v1/articles/999 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Новая статья через PUT",
+    "content": "Содержимое создано через идемпотентный вызов PUT",
+    "author": "Инженер",
     "publishedAt": "2026-11-14T10:00:00Z"
   }'
 ```
-*Ожидаемый ответ*: HTTP 201 Created с JSON созданной статьи (поле `id: 1`).
+*HTTP-статус: `201 Created` при первом создании.*
 
-#### 1.2 Получение всех статей (GET /api/v1/articles)
+Повторный вызов той же команды:
 ```bash
-curl -X GET http://localhost:8080/api/v1/articles
-```
-
-#### 1.3 Обновление статьи (PUT /api/v1/articles/1)
-```bash
-curl -X PUT http://localhost:8080/api/v1/articles/1 \
+curl -X PUT http://localhost:8080/api/v1/articles/999 \
   -H "Content-Type: application/json" \
   -d '{
-    "title": "Введение в архитектуру Spring Boot (Обновлено)",
-    "content": "Дополненный материал с примерами интеграционных тестов.",
-    "author": "Иван Петров",
-    "publishedAt": "2026-11-14T12:00:00Z"
+    "title": "Новая статья через PUT",
+    "content": "Содержимое создано через идемпотентный вызов PUT",
+    "author": "Инженер",
+    "publishedAt": "2026-11-14T10:00:00Z"
   }'
 ```
+*HTTP-статус: `200 OK` (ресурс обновлен, состояние сервера идентично).*
 
----
-
-### 2. Работа с видео
-
-#### 2.1 Создание видео (POST /api/v1/videos)
+### Шаг 6. Проверка идемпотентного DELETE
 ```bash
-curl -X POST http://localhost:8080/api/v1/videos \
+curl -i -X DELETE http://localhost:8080/api/v1/articles/999
+curl -i -X DELETE http://localhost:8080/api/v1/articles/999
+```
+*Оба вызова возвращают `204 No Content` без ошибок.*
+
+### Шаг 7. Проверка валидации (400 Bad Request)
+```bash
+curl -i -X POST http://localhost:8080/api/v1/articles \
   -H "Content-Type: application/json" \
-  -d '{
-    "title": "Практика Docker Compose для Java-разработчиков",
-    "url": "https://media.example.com/videos/docker-compose-guide.mp4",
-    "durationSeconds": 3600
-  }'
+  -d '{"title":"","content":"","author":""}'
 ```
-*Ожидаемый ответ*: HTTP 201 Created с `id: 1`.
+*Ответ: 400 Bad Request со списком незаполненных обязательных полей.*
 
-#### 2.2 Получение видео по ID (GET /api/v1/videos/1)
+### Шаг 8. Полная очистка БД, MongoDB и кэшей
 ```bash
-curl -X GET http://localhost:8080/api/v1/videos/1
+curl -X DELETE http://localhost:8080/api/v1/staging/data/clear
 ```
-
----
-
-### 3. Работа с подкастами и эпизодами
-
-#### 3.1 Создание подкаста (POST /api/v1/podcasts)
-```bash
-curl -X POST http://localhost:8080/api/v1/podcasts \
-  -H "Content-Type: application/json" \
-  -d '{
-    "title": "Архитектурные беседы"
-  }'
-```
-*Ожидаемый ответ*: HTTP 201 Created с `id: 1`.
-
-#### 3.2 Добавление эпизода к созданному подкасту (POST /api/v1/podcasts/1/episodes)
-```bash
-curl -X POST http://localhost:8080/api/v1/podcasts/1/episodes \
-  -H "Content-Type: application/json" \
-  -d '{
-    "episodeNumber": 1,
-    "title": "Выпуск 1. Монолиты против микросервисов",
-    "audioUrl": "https://media.example.com/audio/ep1.mp3",
-    "durationSeconds": 2400
-  }'
-```
-*Ожидаемый ответ*: HTTP 201 Created, `podcastId: 1`.
-
-#### 3.3 Получение подкаста со списком его эпизодов (GET /api/v1/podcasts/1)
-```bash
-curl -X GET http://localhost:8080/api/v1/podcasts/1
-```
-*Ожидаемый ответ*: Объект подкаста, содержащий массив `episodes` с только что созданным эпизодом.
-
-#### 3.4 Проверка каскадного удаления (DELETE /api/v1/podcasts/1)
-Удаление подкаста автоматически удаляет все его связанные эпизоды:
-```bash
-# Удаляем подкаст
-curl -X DELETE http://localhost:8080/api/v1/podcasts/1
-
-# Проверяем, что эпизод удалился каскадно (возвращает 404 Not Found)
-curl -X GET http://localhost:8080/api/v1/episodes/1
-```
-
----
-
-### 4. Тестирование обработки ошибок
-
-#### 4.1 Валидация входных данных (POST с невалидным телом)
-```bash
-curl -X POST http://localhost:8080/api/v1/articles \
-  -H "Content-Type: application/json" \
-  -d '{
-    "title": "",
-    "content": "",
-    "author": ""
-  }'
-```
-*Ожидаемый ответ*: **HTTP 400 Bad Request** с описанием полей, не прошедших валидацию:
-```json
-{
-  "status": 400,
-  "error": "Bad Request",
-  "message": "Ошибка валидации данных",
-  "path": "/api/v1/articles",
-  "details": [
-    "Заголовок статьи обязателен",
-    "Текст статьи обязателен",
-    "Автор обязателен",
-    "Дата публикации обязательна"
-  ]
-}
-```
-
-#### 4.2 Обращение к несуществующему ресурсу
-```bash
-curl -X GET http://localhost:8080/api/v1/articles/99999
-```
-*Ожидаемый ответ*: **HTTP 404 Not Found** с сообщением:
-```json
-{
-  "status": 404,
-  "error": "Not Found",
-  "message": "Статья с id 99999 не найдена",
-  "path": "/api/v1/articles/99999"
-}
-```
+*Ответ: все хранилища и кэши успешно очищены.*

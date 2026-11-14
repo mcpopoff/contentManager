@@ -17,6 +17,9 @@ import lombok.NoArgsConstructor;
 @Schema(description = "Запрос на создание или обновление эпизода подкаста")
 public class EpisodeRequestDto {
 
+    @Schema(description = "ID подкаста (опционально, требуется при создании нового эпизода через PUT по ID)", example = "1")
+    private Long podcastId;
+
     @NotNull(message = "Номер эпизода обязателен")
     @Positive(message = "Номер эпизода должен быть положительным числом")
     @Schema(description = "Номер выпуска", example = "1")
