@@ -1,0 +1,407 @@
+{
+  "info": {
+    "_postman_id": "a8f3b6c2-4982-4f31-897d-6f7d2bc510e1",
+    "name": "Content Manager API (Медиапортал)",
+    "description": "Postman-коллекция для API системы управления контентом мультиформатного медиапортала (статьи, видео, подкасты, эпизоды)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "articleId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "videoId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "podcastId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "episodeId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Статьи (Articles)",
+      "item": [
+        {
+          "name": "1. Получить все статьи",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "articles"]
+            }
+          }
+        },
+        {
+          "name": "2. Создать статью",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Архитектура Spring Boot 4\",\n  \"content\": \"Подробный обзор возможностей современного Spring Boot для построения микросервисов.\",\n  \"author\": \"Алексей Смирнов\",\n  \"publishedAt\": \"2026-11-14T12:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "articles"]
+            }
+          }
+        },
+        {
+          "name": "3. Получить статью по ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles/{{articleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "articles", "{{articleId}}"]
+            }
+          }
+        },
+        {
+          "name": "4. Обновить статью",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Архитектура Spring Boot 4 (Обновлено)\",\n  \"content\": \"Дополненная версия статьи с практическими примерами и тестами.\",\n  \"author\": \"Алексей Смирнов\",\n  \"publishedAt\": \"2026-11-14T14:30:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles/{{articleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "articles", "{{articleId}}"]
+            }
+          }
+        },
+        {
+          "name": "5. Удалить статью",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles/{{articleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "articles", "{{articleId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Видео (Videos)",
+      "item": [
+        {
+          "name": "1. Получить все видео",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/videos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "videos"]
+            }
+          }
+        },
+        {
+          "name": "2. Создать видео",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Полный курс по Docker и Kubernetes\",\n  \"url\": \"https://media.example.com/videos/docker-course.mp4\",\n  \"durationSeconds\": 5400\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/videos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "videos"]
+            }
+          }
+        },
+        {
+          "name": "3. Получить видео по ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/videos/{{videoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "videos", "{{videoId}}"]
+            }
+          }
+        },
+        {
+          "name": "4. Обновить видео",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Полный курс по Docker и Kubernetes (Ремастер)\",\n  \"url\": \"https://media.example.com/videos/docker-course-v2.mp4\",\n  \"durationSeconds\": 6000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/videos/{{videoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "videos", "{{videoId}}"]
+            }
+          }
+        },
+        {
+          "name": "5. Удалить видео",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/videos/{{videoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "videos", "{{videoId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Подкасты (Podcasts)",
+      "item": [
+        {
+          "name": "1. Получить все подкасты",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "podcasts"]
+            }
+          }
+        },
+        {
+          "name": "2. Создать подкаст",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Инженерные практики и архитектура\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "podcasts"]
+            }
+          }
+        },
+        {
+          "name": "3. Получить подкаст с эпизодами по ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/{{podcastId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "podcasts", "{{podcastId}}"]
+            }
+          }
+        },
+        {
+          "name": "4. Обновить название подкаста",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Инженерные практики и архитектура (Сезон 2)\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/{{podcastId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "podcasts", "{{podcastId}}"]
+            }
+          }
+        },
+        {
+          "name": "5. Удалить подкаст (каскадно удаляет эпизоды)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/{{podcastId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "podcasts", "{{podcastId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Эпизоды подкастов (Episodes)",
+      "item": [
+        {
+          "name": "1. Получить все эпизоды подкаста",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/{{podcastId}}/episodes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "podcasts", "{{podcastId}}", "episodes"]
+            }
+          }
+        },
+        {
+          "name": "2. Добавить эпизод в подкаст",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"episodeNumber\": 1,\n  \"title\": \"Выпуск 1. Чистая архитектура и DDD\",\n  \"audioUrl\": \"https://media.example.com/podcasts/ep1.mp3\",\n  \"durationSeconds\": 3600\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/{{podcastId}}/episodes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "podcasts", "{{podcastId}}", "episodes"]
+            }
+          }
+        },
+        {
+          "name": "3. Получить эпизод по ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/episodes/{{episodeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "episodes", "{{episodeId}}"]
+            }
+          }
+        },
+        {
+          "name": "4. Обновить эпизод",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"episodeNumber\": 1,\n  \"title\": \"Выпуск 1. Чистая архитектура и DDD (расширенная версия)\",\n  \"audioUrl\": \"https://media.example.com/podcasts/ep1-extended.mp3\",\n  \"durationSeconds\": 4200\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/episodes/{{episodeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "episodes", "{{episodeId}}"]
+            }
+          }
+        },
+        {
+          "name": "5. Удалить эпизод",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/episodes/{{episodeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "episodes", "{{episodeId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Тестирование ошибок (Error Cases)",
+      "item": [
+        {
+          "name": "1. Валидация: 400 Bad Request при пустых полях",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"content\": \"\",\n  \"author\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "articles"]
+            }
+          }
+        },
+        {
+          "name": "2. Не найдено: 404 Not Found по несуществующему ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "articles", "99999"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

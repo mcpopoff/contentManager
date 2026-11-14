@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: 'postgres:16-alpine'
+    container_name: contentmanager-postgres
+    environment:
+      POSTGRES_DB: content_manager
+      POSTGRES_PASSWORD: secret
+      POSTGRES_USER: myuser
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myuser -d content_manager"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  app:
+    labels:
+      org.springframework.boot.ignore: "true"
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: contentmanager-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - '8080:8080'
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/content_manager
+      DB_USERNAME: myuser
+      DB_PASSWORD: secret
+      SERVER_PORT: 8080
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+
+volumes:
+  postgres_data:
