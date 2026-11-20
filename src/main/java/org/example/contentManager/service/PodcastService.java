@@ -89,7 +89,7 @@ public class PodcastService {
         if (podcastRepository.existsById(id)) {
             podcastRepository.deleteById(id);
             try {
-                commentRepository.deleteAllByContentTypeAndContentId("PODCAST", id);
+                commentRepository.deleteAllByContentId(id);
             } catch (Exception e) {
                 log.warn("Не удалось очистить комментарии для подкаста id={}: {}", id, e.getMessage());
             }

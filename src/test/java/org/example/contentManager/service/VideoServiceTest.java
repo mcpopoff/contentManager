@@ -162,7 +162,7 @@ class VideoServiceTest {
         videoService.deleteVideo(1L);
 
         verify(videoRepository).deleteById(1L);
-        verify(commentRepository).deleteAllByContentTypeAndContentId("VIDEO", 1L);
+        verify(commentRepository).deleteAllByContentId(1L);
     }
 
     @Test

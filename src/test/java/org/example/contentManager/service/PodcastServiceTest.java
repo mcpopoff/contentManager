@@ -164,7 +164,7 @@ class PodcastServiceTest {
         podcastService.deletePodcast(1L);
 
         verify(podcastRepository).deleteById(1L);
-        verify(commentRepository).deleteAllByContentTypeAndContentId("PODCAST", 1L);
+        verify(commentRepository).deleteAllByContentId(1L);
     }
 
     @Test

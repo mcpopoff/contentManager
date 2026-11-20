@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "Сводка о генерации или очистке тестовых данных")
-public class StagingDataSummaryDto {
+public class DataGeneratorSummaryDto {
 
     @Schema(description = "Сообщение о статусе операции", example = "Тестовые данные успешно сгенерированы")
     private String message;

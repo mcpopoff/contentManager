@@ -19,14 +19,13 @@ import java.util.Map;
 @Schema(description = "Запрос на создание корневого комментария к контенту")
 public class CommentRequestDto {
 
-    @NotBlank(message = "Тип контента обязателен (ARTICLE, VIDEO, PODCAST, EPISODE)")
-    @Schema(description = "Тип контента", example = "ARTICLE")
-    private String contentType;
-
     @NotNull(message = "ID контента обязателен")
     @Positive(message = "ID контента должен быть положительным числом")
-    @Schema(description = "Идентификатор контента в PostgreSQL", example = "1")
+    @Schema(description = "Идентификатор материала", example = "1")
     private Long contentId;
+
+    @Schema(description = "Тип контента (опционально: ARTICLE, VIDEO, PODCAST, EPISODE)", example = "ARTICLE")
+    private String contentType;
 
     @NotBlank(message = "Имя автора обязательно")
     @Size(max = 255, message = "Имя автора не должно превышать 255 символов")
@@ -38,6 +37,6 @@ public class CommentRequestDto {
     @Schema(description = "Текст комментария", example = "Отличный материал! Спасибо за статью.")
     private String text;
 
-    @Schema(description = "Гибкие метаданные (device, reactions, tags, pinned и др.)", example = "{\"device\": \"mobile\", \"rating\": 5}")
+    @Schema(description = "Гибкие метаданные (device, rating, tags, pinned и др.)", example = "{\"device\": \"mobile\", \"rating\": 5}")
     private Map<String, Object> metadata;
 }

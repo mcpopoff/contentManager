@@ -3,8 +3,8 @@ package org.example.contentManager.service;
 import org.example.contentManager.dto.CommentReplyRequestDto;
 import org.example.contentManager.dto.CommentRequestDto;
 import org.example.contentManager.dto.CommentResponseDto;
+import org.example.contentManager.entity.Comment;
 import org.example.contentManager.exception.ResourceNotFoundException;
-import org.example.contentManager.mongo.CommentDocument;
 import org.example.contentManager.repository.CommentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -35,15 +35,15 @@ class CommentServiceTest {
     @InjectMocks
     private CommentService commentService;
 
-    private CommentDocument rootComment;
-    private CommentDocument replyComment;
+    private Comment rootComment;
+    private Comment replyComment;
 
     @BeforeEach
     void setUp() {
-        rootComment = CommentDocument.builder()
+        rootComment = Comment.builder()
                 .id("c1")
-                .contentType("ARTICLE")
                 .contentId(1L)
+                .contentType("ARTICLE")
                 .author("Алексей")
                 .text("Отличная статья!")
                 .parentCommentId(null)
@@ -51,10 +51,10 @@ class CommentServiceTest {
                 .metadata(Map.of("rating", 5, "device", "web"))
                 .build();
 
-        replyComment = CommentDocument.builder()
+        replyComment = Comment.builder()
                 .id("c2")
-                .contentType("ARTICLE")
                 .contentId(1L)
+                .contentType("ARTICLE")
                 .author("Иван")
                 .text("Согласен с комментарием")
                 .parentCommentId("c1")
@@ -67,22 +67,23 @@ class CommentServiceTest {
     @DisplayName("Создание корневого комментария: сохранение в MongoDB и возврат DTO")
     void createComment_validDto_savesAndReturnsDto() {
         CommentRequestDto requestDto = CommentRequestDto.builder()
-                .contentType("ARTICLE")
                 .contentId(1L)
+                .contentType("ARTICLE")
                 .author("Алексей")
                 .text("Отличная статья!")
                 .metadata(Map.of("device", "web"))
                 .build();
 
-        when(commentRepository.save(any(CommentDocument.class))).thenReturn(rootComment);
+        when(commentRepository.save(any(Comment.class))).thenReturn(rootComment);
 
         CommentResponseDto result = commentService.createComment(requestDto);
 
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo("c1");
+        assertThat(result.getContentId()).isEqualTo(1L);
         assertThat(result.getAuthor()).isEqualTo("Алексей");
         assertThat(result.getMetadata()).containsEntry("device", "web");
-        verify(commentRepository).save(any(CommentDocument.class));
+        verify(commentRepository).save(any(Comment.class));
     }
 
     @Test
@@ -95,14 +96,14 @@ class CommentServiceTest {
                 .build();
 
         when(commentRepository.findById("c1")).thenReturn(Optional.of(rootComment));
-        when(commentRepository.save(any(CommentDocument.class))).thenReturn(replyComment);
+        when(commentRepository.save(any(Comment.class))).thenReturn(replyComment);
 
         CommentResponseDto result = commentService.addReply("c1", replyDto);
 
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo("c2");
         assertThat(result.getParentCommentId()).isEqualTo("c1");
-        verify(commentRepository).save(any(CommentDocument.class));
+        verify(commentRepository).save(any(Comment.class));
     }
 
     @Test
@@ -123,10 +124,10 @@ class CommentServiceTest {
     @Test
     @DisplayName("Получение дерева комментариев: сборка иерархии с вложенными ответами")
     void getCommentTree_buildsNestedHierarchy() {
-        when(commentRepository.findAllByContentTypeAndContentIdOrderByCreatedAtAsc("ARTICLE", 1L))
+        when(commentRepository.findAllByContentIdOrderByCreatedAtAsc(1L))
                 .thenReturn(List.of(rootComment, replyComment));
 
-        List<CommentResponseDto> tree = commentService.getCommentTree("ARTICLE", 1L);
+        List<CommentResponseDto> tree = commentService.getCommentTree(1L);
 
         assertThat(tree).hasSize(1);
         CommentResponseDto root = tree.get(0);

@@ -169,7 +169,7 @@ class ArticleServiceTest {
         articleService.deleteArticle(1L);
 
         verify(articleRepository).deleteById(1L);
-        verify(commentRepository).deleteAllByContentTypeAndContentId("ARTICLE", 1L);
+        verify(commentRepository).deleteAllByContentId(1L);
     }
 
     @Test

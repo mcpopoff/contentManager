@@ -6,19 +6,21 @@
 
 ## 📌 Описание проекта
 
-Приложение представляет собой RESTful API для медиапортала, поддерживающее управление контентом, комментариями, кэшированием и статистикой:
+Приложение представляет собой RESTful API для медиапортала, поддерживающее управление контентом, древовидными комментариями, кэшированием и популярностью:
 1. **Статьи (Articles)**: заголовок, текст, автор, дата публикации.
 2. **Видео (Videos)**: заголовок, URL видеофайла, длительность в секундах.
 3. **Подкасты и эпизоды (Podcasts & Episodes)**:
    - **Подкаст**: заголовок, список эпизодов.
-   - **Эпизод подкаста**: номер выпуска, заголовок, URL аудиозаписи, длительность в секундах, внешний ключ `episode.podcast_id` с каскадным удалением.
+   - **Эпизод подкаста**: номер выпуска, заголовок, URL аудиозаписи, длительность в секундах, связь `episode.podcast_id` с каскадным удалением.
 4. **Комментарии в MongoDB**:
-   - Древовидная структура комментариев и вложенных ответов любой глубины для любого типа контента (`ARTICLE`, `VIDEO`, `PODCAST`, `EPISODE`).
-   - Гибкая схема документов (MongoDB schemaless): поддержка произвольных метаданных (`rating`, `device`, `tags`, `pinned`, `badges`).
+   - Хранение комментариев, связанных с идентификатором контента (`contentId`).
+   - Поддержка вложенных ответов и получение иерархического дерева комментариев для выбранного контента.
+   - Гибкая схема документов (MongoDB Schemaless): поддержка произвольных метаданных (`rating`, `device`, `tags`, `pinned`, `badges`).
 5. **Рейтинг популярного контента и кэширование в Redis**:
    - Сбор статистики просмотров и расчет рейтинга через **Redis Sorted Sets** (`ZSET`): топ-10 материалов за текущий час (`content:views:hour:YYYYMMDDHH`) и за все время (`content:views:total`).
    - Быстрый доступ к данным через Spring Cache (`@Cacheable`) с хранением сериализованного JSON в Redis и своевременной инвалидацией (`@CacheEvict`) при обновлении (`PUT`) и удалении (`DELETE`).
-6. **Управление тестовыми данными для профиля Staging**:
+6. **Генерация тестовых данных для профиля Staging**:
+   - Контроллер `DataGeneratorController` (активен только в профиле `staging`).
    - Генерация сбалансированных тестовых данных (по 10 статей, видео и подкастов, для каждого подкаста от 2 до 7 эпизодов, комментарии в MongoDB и просмотры в Redis).
    - Полная очистка БД PostgreSQL, MongoDB и кэшей Redis одной командой.
 
@@ -39,22 +41,24 @@
 
 ---
 
-## ⚙️ Профили Spring (Profiles)
+## ⚙️ Конфигурация и профили Spring
 
-В проекте настроены два профиля:
-1. `staging` (**активен по умолчанию**):
-   - Включен подробный вывод SQL-запросов Hibernate (`spring.jpa.show-sql: true`, `format_sql: true`).
-   - Уровень логирования: `DEBUG` для пакетов приложения.
-   - **Доступен контроллер тестовых данных**: `/api/v1/staging/data/*` (`seed` и `clear`) благодаря аннотации `@Profile({"staging", "dev", "test"})`.
-2. `production`:
-   - Отключен вывод SQL в консоль (`spring.jpa.show-sql: false`).
-   - Уровень логирования: `INFO` (минимизация накладных расходов).
-   - Контроллер наполнения/очистки тестовых данных отключен в целях безопасности.
+Все настройки приложения вынесены в **единый файл** `application.yaml`, а параметры конфигурируются через переменные окружения:
 
-### Переключение профиля:
-- **В `compose.yaml`**: задается через переменную окружения `SPRING_PROFILES_ACTIVE: staging` (или `production`).
-- **В `application.yaml`**: значение по умолчанию берется из переменной `${APP_PROFILE:staging}`.
-- **При локальном запуске**:
+- **Профиль по умолчанию**: `staging` (`spring.profiles.active: ${APP_PROFILE:staging}`).
+- **Уровень логирования**: передается через переменную окружения `LOG_LEVEL` (по умолчанию `DEBUG` для приложения и `INFO` для `ROOT_LOG_LEVEL`).
+- **Вывод SQL-запросов**: передается через переменную `SHOW_SQL` (по умолчанию `false`).
+- **Контроллер генератора данных `DataGeneratorController`**: аннотирован `@Profile("staging")` и доступен только при активном профиле `staging`. В профиле `production` эндпоинты генерации и очистки недоступны.
+
+### Переключение профиля и уровня логирования:
+- **В `compose.yaml`**:
+  ```yaml
+  environment:
+    SPRING_PROFILES_ACTIVE: staging   # или production
+    LOG_LEVEL: DEBUG                  # или INFO / WARN / ERROR
+    SHOW_SQL: "false"
+  ```
+- **При запуске через Maven**:
   ```bash
   ./mvnw spring-boot:run -Dspring-boot.run.profiles=production
   ```
@@ -132,14 +136,14 @@ docker compose down -v
   - `EpisodeServiceTest` (9 тестов)
   - `CommentServiceTest` (5 тестов — MongoDB)
   - `ContentStatsServiceTest` (3 теста — Redis)
-  - `StagingDataServiceTest` (2 теста — Staging)
+  - `DataGeneratorServiceTest` (2 теста — Data Generator)
 - Интеграционные тесты с MockMvc и реальными базами данных:
   - `ArticleControllerIntegrationTest` (8 тестов — CRUD, upsert PUT, идемпотентный DELETE, 400, 404)
   - `VideoControllerIntegrationTest` (5 тестов — CRUD, upsert PUT, идемпотентный DELETE, валидация)
   - `PodcastAndEpisodeIntegrationTest` (3 теста — подкасты, эпизоды, каскадное удаление)
   - `CommentControllerIntegrationTest` (1 комплексный тест — создание, вложенные ответы, дерево, удаление)
   - `StatsControllerIntegrationTest` (1 тест — фиксация просмотров, топ-рейтинг в Redis)
-  - `StagingDataControllerIntegrationTest` (1 тест — полный цикл seed & clear)
+  - `DataGeneratorControllerIntegrationTest` (1 тест — полный цикл seed & clear)
   - `ContentManagerApplicationTests` (1 тест — поднятие контекста Spring Boot)
 
 Запуск тестов:
@@ -159,11 +163,11 @@ docker compose down -v
 📁 [`postman/content_manager_api.postman_collection.json`](file:///f:/urfu/1/java/contentManager/postman/content_manager_api.postman_collection.json)
 
 Содержит папки:
-1. `0. Управление данными Staging` (seed и clear)
+1. `0. Генерация данных (Data Generator)` (seed и clear)
 2. `1. Статьи (Articles)` (CRUD, PUT upsert, DELETE)
 3. `2. Видео (Videos)` (CRUD, PUT upsert, DELETE)
 4. `3. Подкасты и эпизоды (Podcasts & Episodes)` (CRUD, каскадное удаление)
-5. `4. Комментарии MongoDB (Comments)` (корневой комментарий, вложенные ответы, получение дерева, гибкие метаданные)
+5. `4. Комментарии MongoDB (Comments)` (корневой комментарий, вложенные ответы, получение дерева по contentId, гибкие метаданные)
 6. `5. Статистика и рейтинг Redis (Stats & Popular)` (фиксация просмотров, топ за час, топ за все время)
 7. `6. Ошибки и валидация (Negative cases)` (400 validation, 404 not found)
 
@@ -173,9 +177,9 @@ docker compose down -v
 
 После запуска приложения выполните пошаговый демонстрационный сценарий:
 
-### Шаг 1. Наполнение БД тестовыми данными (Staging)
+### Шаг 1. Наполнение БД тестовыми данными (Data Generator)
 ```bash
-curl -X POST http://localhost:8080/api/v1/staging/data/seed
+curl -X POST http://localhost:8080/api/v1/data-generator/seed
 ```
 *Ответ: сгенерировано 10 статей, 10 видео, 10 подкастов (с 2-7 эпизодами каждый), 20 комментариев в MongoDB и просмотры в Redis.*
 
@@ -184,9 +188,9 @@ curl -X POST http://localhost:8080/api/v1/staging/data/seed
 curl -s "http://localhost:8080/api/v1/stats/popular?limit=5&window=hour"
 ```
 
-### Шаг 3. Получение дерева комментариев из MongoDB для статьи #1
+### Шаг 3. Получение дерева комментариев из MongoDB для материала #1
 ```bash
-curl -s "http://localhost:8080/api/v1/comments/tree?contentType=ARTICLE&contentId=1"
+curl -s "http://localhost:8080/api/v1/comments/tree?contentId=1"
 ```
 
 ### Шаг 4. Добавление вложенного ответа на комментарий (MongoDB)
@@ -243,6 +247,6 @@ curl -i -X POST http://localhost:8080/api/v1/articles \
 
 ### Шаг 8. Полная очистка БД, MongoDB и кэшей
 ```bash
-curl -X DELETE http://localhost:8080/api/v1/staging/data/clear
+curl -X DELETE http://localhost:8080/api/v1/data-generator/clear
 ```
 *Ответ: все хранилища и кэши успешно очищены.*

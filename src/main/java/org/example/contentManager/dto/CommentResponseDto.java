@@ -21,11 +21,11 @@ public class CommentResponseDto {
     @Schema(description = "MongoDB ObjectId комментария", example = "6644f123abc456def7890123")
     private String id;
 
-    @Schema(description = "Тип контента", example = "ARTICLE")
-    private String contentType;
-
-    @Schema(description = "Идентификатор контента", example = "1")
+    @Schema(description = "Идентификатор материала", example = "1")
     private Long contentId;
+
+    @Schema(description = "Тип контента (опционально)", example = "ARTICLE")
+    private String contentType;
 
     @Schema(description = "Автор комментария", example = "Алексей")
     private String author;

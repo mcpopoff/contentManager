@@ -1,8 +1,8 @@
 package org.example.contentManager.service;
 
-import org.example.contentManager.dto.StagingDataSummaryDto;
+import org.example.contentManager.dto.DataGeneratorSummaryDto;
 import org.example.contentManager.entity.Article;
-import org.example.contentManager.entity.Podcast;
+import org.example.contentManager.entity.Comment;
 import org.example.contentManager.entity.Video;
 import org.example.contentManager.repository.ArticleRepository;
 import org.example.contentManager.repository.CommentRepository;
@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class StagingDataServiceTest {
+class DataGeneratorServiceTest {
 
     @Mock
     private ArticleRepository articleRepository;
@@ -52,10 +52,10 @@ class StagingDataServiceTest {
     private CacheManager cacheManager;
 
     @InjectMocks
-    private StagingDataService stagingDataService;
+    private DataGeneratorService dataGeneratorService;
 
     @Test
-    @DisplayName("Генерация данных для staging: создает по 10 статей, видео, подкастов")
+    @DisplayName("Генерация данных: создает по 10 статей, видео, подкастов")
     void seedData_createsRequiredCounts() {
         List<Article> articles = new ArrayList<>();
         for (long i = 1; i <= 10; i++) {
@@ -69,30 +69,30 @@ class StagingDataServiceTest {
         when(articleRepository.saveAll(anyList())).thenReturn(articles);
         when(videoRepository.saveAll(anyList())).thenReturn(videos);
         when(podcastRepository.saveAll(anyList())).thenAnswer(inv -> inv.getArgument(0));
-        when(commentRepository.save(any(org.example.contentManager.mongo.CommentDocument.class)))
+        when(commentRepository.save(any(Comment.class)))
                 .thenAnswer(inv -> {
-                    org.example.contentManager.mongo.CommentDocument doc = inv.getArgument(0);
+                    Comment doc = inv.getArgument(0);
                     if (doc.getId() == null) doc.setId("c_mock");
                     return doc;
                 });
 
-        StagingDataSummaryDto summary = stagingDataService.seedData();
+        DataGeneratorSummaryDto summary = dataGeneratorService.seedData();
 
         assertThat(summary.getArticlesCount()).isEqualTo(10);
         assertThat(summary.getVideosCount()).isEqualTo(10);
         assertThat(summary.getPodcastsCount()).isEqualTo(10);
-        assertThat(summary.getEpisodesCount()).isBetween(20, 70); // 10 подкастов по 2-7 эпизодов
+        assertThat(summary.getEpisodesCount()).isBetween(20, 70);
         verify(articleRepository).saveAll(anyList());
         verify(videoRepository).saveAll(anyList());
         verify(podcastRepository).saveAll(anyList());
     }
 
     @Test
-    @DisplayName("Полная очистка данных: вызывает удаление во всех хранилищах")
+    @DisplayName("Полная очистка данных: вызывает удаление во всех репозиториях")
     void clearData_callsDeleteAllOnRepositories() {
         when(cacheManager.getCacheNames()).thenReturn(Collections.emptyList());
 
-        StagingDataSummaryDto summary = stagingDataService.clearData();
+        DataGeneratorSummaryDto summary = dataGeneratorService.clearData();
 
         assertThat(summary.getMessage()).contains("успешно очищены");
         verify(episodeRepository).deleteAll();

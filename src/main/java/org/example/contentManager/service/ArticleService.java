@@ -94,7 +94,7 @@ public class ArticleService {
         if (articleRepository.existsById(id)) {
             articleRepository.deleteById(id);
             try {
-                commentRepository.deleteAllByContentTypeAndContentId("ARTICLE", id);
+                commentRepository.deleteAllByContentId(id);
             } catch (Exception e) {
                 log.warn("Не удалось очистить комментарии для статьи id={}: {}", id, e.getMessage());
             }

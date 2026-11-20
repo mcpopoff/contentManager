@@ -46,8 +46,8 @@ class CommentControllerIntegrationTest {
     void commentLifecycle_createReplyAndTree() throws Exception {
         // 1. Создаем корневой комментарий с гибкими метаданными
         CommentRequestDto commentDto = CommentRequestDto.builder()
-                .contentType("ARTICLE")
                 .contentId(101L)
+                .contentType("ARTICLE")
                 .author("Алексей")
                 .text("Отличный материал по архитектуре!")
                 .metadata(Map.of("rating", 5, "device", "mobile"))
@@ -58,6 +58,7 @@ class CommentControllerIntegrationTest {
                         .content(objectMapper.writeValueAsString(commentDto)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isString())
+                .andExpect(jsonPath("$.contentId", is(101)))
                 .andExpect(jsonPath("$.author", is("Алексей")))
                 .andExpect(jsonPath("$.metadata.device", is("mobile")))
                 .andReturn().getResponse().getContentAsString();
@@ -78,9 +79,8 @@ class CommentControllerIntegrationTest {
                 .andExpect(jsonPath("$.parentCommentId", is(commentId)))
                 .andExpect(jsonPath("$.author", is("Мария")));
 
-        // 3. Получаем дерево комментариев для этого материала
+        // 3. Получаем дерево комментариев для этого материала только по contentId
         mockMvc.perform(get("/api/v1/comments/tree")
-                        .param("contentType", "ARTICLE")
                         .param("contentId", "101"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))

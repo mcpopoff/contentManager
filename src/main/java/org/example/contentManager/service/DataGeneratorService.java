@@ -2,12 +2,12 @@ package org.example.contentManager.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.contentManager.dto.StagingDataSummaryDto;
+import org.example.contentManager.dto.DataGeneratorSummaryDto;
 import org.example.contentManager.entity.Article;
+import org.example.contentManager.entity.Comment;
 import org.example.contentManager.entity.Episode;
 import org.example.contentManager.entity.Podcast;
 import org.example.contentManager.entity.Video;
-import org.example.contentManager.mongo.CommentDocument;
 import org.example.contentManager.repository.ArticleRepository;
 import org.example.contentManager.repository.CommentRepository;
 import org.example.contentManager.repository.EpisodeRepository;
@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -29,7 +28,7 @@ import java.util.Random;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class StagingDataService {
+public class DataGeneratorService {
 
     private final ArticleRepository articleRepository;
     private final VideoRepository videoRepository;
@@ -42,7 +41,7 @@ public class StagingDataService {
     private final Random random = new Random();
 
     @Transactional
-    public StagingDataSummaryDto seedData() {
+    public DataGeneratorSummaryDto seedData() {
         log.info("Начало генерации тестовых данных для профиля staging...");
 
         // 1. Генерация 10 статей
@@ -76,7 +75,7 @@ public class StagingDataService {
                     .title("Подкаст #" + i + ": Инженерные истории")
                     .build();
 
-            int episodesCount = 2 + random.nextInt(6); // Рандомно от 2 до 7 эпизодов включительно
+            int episodesCount = 2 + random.nextInt(6);
             for (int ep = 1; ep <= episodesCount; ep++) {
                 Episode episode = Episode.builder()
                         .podcast(podcast)
@@ -95,26 +94,24 @@ public class StagingDataService {
         // 4. Генерация комментариев в MongoDB с гибкими метаданными и вложенными ответами
         int totalComments = 0;
         for (Article article : savedArticles) {
-            CommentDocument rootComment = CommentDocument.builder()
-                    .contentType("ARTICLE")
+            Comment rootComment = Comment.builder()
                     .contentId(article.getId())
+                    .contentType("ARTICLE")
                     .author("Читатель_" + article.getId())
                     .text("Очень полезная статья, спасибо автору!")
                     .createdAt(Instant.now().minus(2, ChronoUnit.HOURS))
-                    .updatedAt(Instant.now().minus(2, ChronoUnit.HOURS))
                     .metadata(Map.of("rating", 5, "device", "web", "pinned", false))
                     .build();
-            CommentDocument savedRoot = commentRepository.save(rootComment);
+            Comment savedRoot = commentRepository.save(rootComment);
             totalComments++;
 
-            CommentDocument reply = CommentDocument.builder()
-                    .contentType("ARTICLE")
+            Comment reply = Comment.builder()
                     .contentId(article.getId())
+                    .contentType("ARTICLE")
                     .author("Модератор")
                     .text("Спасибо за отзыв! Рады стараться.")
                     .parentCommentId(savedRoot.getId())
                     .createdAt(Instant.now().minus(1, ChronoUnit.HOURS))
-                    .updatedAt(Instant.now().minus(1, ChronoUnit.HOURS))
                     .metadata(Map.of("badge", "staff", "verified", true))
                     .build();
             commentRepository.save(reply);
@@ -130,7 +127,7 @@ public class StagingDataService {
         log.info("Генерация данных завершена: 10 статей, 10 видео, 10 подкастов (всего {} эпизодов), {} комментариев",
                 totalEpisodes, totalComments);
 
-        return StagingDataSummaryDto.builder()
+        return DataGeneratorSummaryDto.builder()
                 .message("Тестовые данные успешно сгенерированы")
                 .articlesCount(savedArticles.size())
                 .videosCount(savedVideos.size())
@@ -141,30 +138,26 @@ public class StagingDataService {
     }
 
     @Transactional
-    public StagingDataSummaryDto clearData() {
+    public DataGeneratorSummaryDto clearData() {
         log.info("Начало полной очистки тестовых данных...");
 
-        // 1. Очистка реляционных данных в PostgreSQL (с учетом связей)
         episodeRepository.deleteAll();
         podcastRepository.deleteAll();
         videoRepository.deleteAll();
         articleRepository.deleteAll();
 
-        // 2. Очистка комментариев в MongoDB
         try {
             commentRepository.deleteAll();
         } catch (Exception e) {
             log.warn("Ошибка при очистке MongoDB: {}", e.getMessage());
         }
 
-        // 3. Очистка статистики в Redis
         try {
             contentStatsService.clearAllStats();
         } catch (Exception e) {
             log.warn("Ошибка при очистке Redis статистики: {}", e.getMessage());
         }
 
-        // 4. Очистка кэшей
         try {
             for (String cacheName : cacheManager.getCacheNames()) {
                 Cache cache = cacheManager.getCache(cacheName);
@@ -177,7 +170,7 @@ public class StagingDataService {
         }
 
         log.info("Полная очистка тестовых данных успешно завершена.");
-        return StagingDataSummaryDto.builder()
+        return DataGeneratorSummaryDto.builder()
                 .message("База данных, MongoDB и кэши успешно очищены")
                 .articlesCount(0)
                 .videosCount(0)

@@ -89,7 +89,7 @@ public class VideoService {
         if (videoRepository.existsById(id)) {
             videoRepository.deleteById(id);
             try {
-                commentRepository.deleteAllByContentTypeAndContentId("VIDEO", id);
+                commentRepository.deleteAllByContentId(id);
             } catch (Exception e) {
                 log.warn("Не удалось очистить комментарии для видео id={}: {}", id, e.getMessage());
             }

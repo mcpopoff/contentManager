@@ -52,8 +52,7 @@ public class CommentController {
     })
     @PostMapping
     public ResponseEntity<CommentResponseDto> createComment(@Valid @RequestBody CommentRequestDto dto) {
-        log.info("REST запрос POST /api/v1/comments: contentType={} contentId={} author={}",
-                dto.getContentType(), dto.getContentId(), dto.getAuthor());
+        log.info("REST запрос POST /api/v1/comments: contentId={} author={}", dto.getContentId(), dto.getAuthor());
         CommentResponseDto created = commentService.createComment(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
@@ -88,7 +87,7 @@ public class CommentController {
             @ApiResponse(responseCode = "200", description = "Дерево комментариев успешно получено",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = CommentResponseDto.class)))),
-            @ApiResponse(responseCode = "400", description = "Некорректный тип контента",
+            @ApiResponse(responseCode = "400", description = "Некорректный идентификатор",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
@@ -97,12 +96,12 @@ public class CommentController {
     })
     @GetMapping("/tree")
     public ResponseEntity<List<CommentResponseDto>> getCommentTree(
-            @Parameter(description = "Тип контента (ARTICLE, VIDEO, PODCAST, EPISODE)", example = "ARTICLE")
-            @RequestParam String contentType,
-            @Parameter(description = "ID материала", example = "1")
-            @RequestParam Long contentId) {
-        log.info("REST запрос GET /api/v1/comments/tree: contentType={} contentId={}", contentType, contentId);
-        return ResponseEntity.ok(commentService.getCommentTree(contentType, contentId));
+            @Parameter(description = "Идентификатор материала", example = "1")
+            @RequestParam Long contentId,
+            @Parameter(description = "Тип контента (опционально: ARTICLE, VIDEO, PODCAST, EPISODE)", example = "ARTICLE")
+            @RequestParam(required = false) String contentType) {
+        log.info("REST запрос GET /api/v1/comments/tree: contentId={}", contentId);
+        return ResponseEntity.ok(commentService.getCommentTree(contentId));
     }
 
     @Operation(summary = "Получить комментарий по ID")

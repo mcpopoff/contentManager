@@ -1,17 +1,19 @@
 package org.example.contentManager.repository;
 
-import org.example.contentManager.mongo.CommentDocument;
+import org.example.contentManager.entity.Comment;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface CommentRepository extends MongoRepository<CommentDocument, String> {
+public interface CommentRepository extends MongoRepository<Comment, String> {
 
-    List<CommentDocument> findAllByContentTypeAndContentIdOrderByCreatedAtAsc(String contentType, Long contentId);
+    List<Comment> findAllByContentIdOrderByCreatedAtAsc(Long contentId);
 
-    List<CommentDocument> findAllByParentCommentId(String parentCommentId);
+    List<Comment> findAllByParentCommentId(String parentCommentId);
+
+    void deleteAllByContentId(Long contentId);
 
     void deleteAllByContentTypeAndContentId(String contentType, Long contentId);
 }

@@ -212,7 +212,7 @@ class EpisodeServiceTest {
         episodeService.deleteEpisode(10L);
 
         verify(episodeRepository).delete(episode);
-        verify(commentRepository).deleteAllByContentTypeAndContentId("EPISODE", 10L);
+        verify(commentRepository).deleteAllByContentId(10L);
     }
 
     @Test

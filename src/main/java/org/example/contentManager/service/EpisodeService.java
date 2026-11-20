@@ -127,7 +127,7 @@ public class EpisodeService {
             }
             episodeRepository.delete(episode);
             try {
-                commentRepository.deleteAllByContentTypeAndContentId("EPISODE", episodeId);
+                commentRepository.deleteAllByContentId(episodeId);
             } catch (Exception e) {
                 log.warn("Не удалось очистить комментарии для эпизода id={}: {}", episodeId, e.getMessage());
             }
