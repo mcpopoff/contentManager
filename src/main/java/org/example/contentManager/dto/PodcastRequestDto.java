@@ -12,11 +12,11 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Запрос на создание или обновление подкаста")
+@Schema(description = "Запрос на добавление или обновление подкаста")
 public class PodcastRequestDto {
 
     @NotBlank(message = "Заголовок подкаста обязателен")
     @Size(max = 255, message = "Заголовок не должен превышать 255 символов")
-    @Schema(description = "Название подкаста", example = "IT Разговоры")
+    @Schema(description = "Название подкаста", example = "Some podcast")
     private String title;
 }

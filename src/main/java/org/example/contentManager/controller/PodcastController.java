@@ -36,7 +36,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/podcasts")
 @RequiredArgsConstructor
-@Tag(name = "Подкасты", description = "Управление подкастами и их эпизодами (CRUD, кэш в Redis, идемпотентные операции)")
+@Tag(name = "Подкасты", description = "Api-методы для работы с подкастами")
 public class PodcastController {
 
     private final PodcastService podcastService;
@@ -44,7 +44,7 @@ public class PodcastController {
 
     @Operation(summary = "Получить список всех подкастов")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Список подкастов успешно получен",
+            @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = PodcastResponseDto.class)))),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
@@ -53,13 +53,13 @@ public class PodcastController {
     })
     @GetMapping
     public ResponseEntity<List<PodcastResponseDto>> getAllPodcasts() {
-        log.info("REST запрос GET /api/v1/podcasts: получение всех подкастов");
+        log.info("GET /api/v1/podcasts");
         return ResponseEntity.ok(podcastService.getAllPodcasts());
     }
 
-    @Operation(summary = "Получить подкаст с эпизодами по идентификатору")
+    @Operation(summary = "Получить подкаст по идентификатору")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Подкаст найден (кэшируется в Redis)",
+            @ApiResponse(responseCode = "200", description = "Подкаст найден",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = PodcastResponseDto.class))),
             @ApiResponse(responseCode = "404", description = "Подкаст не найден",
@@ -72,11 +72,11 @@ public class PodcastController {
     @GetMapping("/{id}")
     public ResponseEntity<PodcastResponseDto> getPodcastById(
             @Parameter(description = "ID подкаста", example = "1") @PathVariable Long id) {
-        log.info("REST запрос GET /api/v1/podcasts/{}: получение подкаста", id);
+        log.info("GET /api/v1/podcasts/{}", id);
         return ResponseEntity.ok(podcastService.getPodcastById(id));
     }
 
-    @Operation(summary = "Создать новый подкаст")
+    @Operation(summary = "Добавить подкаст")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Подкаст успешно создан",
                     content = @Content(mediaType = "application/json",
@@ -90,12 +90,12 @@ public class PodcastController {
     })
     @PostMapping
     public ResponseEntity<PodcastResponseDto> createPodcast(@Valid @RequestBody PodcastRequestDto dto) {
-        log.info("REST запрос POST /api/v1/podcasts: создание подкаста '{}'", dto.getTitle());
+        log.info("POST /api/v1/podcasts");
         PodcastResponseDto created = podcastService.createPodcast(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @Operation(summary = "Идемпотентное создание или обновление подкаста (PUT)")
+    @Operation(summary = "Обновление подкаста (Создание при отсутствии)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Подкаст успешно обновлен",
                     content = @Content(mediaType = "application/json",
@@ -114,15 +114,15 @@ public class PodcastController {
     public ResponseEntity<PodcastResponseDto> putPodcast(
             @Parameter(description = "ID подкаста", example = "1") @PathVariable Long id,
             @Valid @RequestBody PodcastRequestDto dto) {
-        log.info("REST запрос PUT /api/v1/podcasts/{}: обновление/создание подкаста", id);
+        log.info("PUT /api/v1/podcasts/{}", id);
         UpsertResult<PodcastResponseDto> result = podcastService.putPodcast(id, dto);
         HttpStatus status = result.isCreated() ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).body(result.getData());
     }
 
-    @Operation(summary = "Идемпотентное удаление подкаста и связанных эпизодов")
+    @Operation(summary = "Удаление подкаста")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Подкаст успешно удален (или уже отсутствовал)"),
+            @ApiResponse(responseCode = "204", description = "Подкаст удален (или уже отсутствовал)"),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class)))
@@ -130,14 +130,14 @@ public class PodcastController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePodcast(
             @Parameter(description = "ID подкаста", example = "1") @PathVariable Long id) {
-        log.info("REST запрос DELETE /api/v1/podcasts/{}: удаление подкаста", id);
+        log.info("DELETE /api/v1/podcasts/{}", id);
         podcastService.deletePodcast(id);
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Получить все эпизоды указанного подкаста")
+    @Operation(summary = "Получить все эпизоды подкаста")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Список эпизодов успешно получен",
+            @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = EpisodeResponseDto.class)))),
             @ApiResponse(responseCode = "404", description = "Подкаст не найден",
@@ -150,13 +150,13 @@ public class PodcastController {
     @GetMapping("/{podcastId}/episodes")
     public ResponseEntity<List<EpisodeResponseDto>> getEpisodesByPodcast(
             @Parameter(description = "ID подкаста", example = "1") @PathVariable Long podcastId) {
-        log.info("REST запрос GET /api/v1/podcasts/{}/episodes", podcastId);
+        log.info("GET /api/v1/podcasts/{}/episodes", podcastId);
         return ResponseEntity.ok(episodeService.getEpisodesByPodcastId(podcastId));
     }
 
-    @Operation(summary = "Добавить новый эпизод в подкаст")
+    @Operation(summary = "Добавить эпизод в подкаст")
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Эпизод успешно добавлен в подкаст",
+            @ApiResponse(responseCode = "201", description = "Эпизод успешно создан",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = EpisodeResponseDto.class))),
             @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
@@ -173,7 +173,7 @@ public class PodcastController {
     public ResponseEntity<EpisodeResponseDto> createEpisode(
             @Parameter(description = "ID подкаста", example = "1") @PathVariable Long podcastId,
             @Valid @RequestBody EpisodeRequestDto dto) {
-        log.info("REST запрос POST /api/v1/podcasts/{}/episodes: создание эпизода '{}'", podcastId, dto.getTitle());
+        log.info("POST /api/v1/podcasts/{}/episodes", podcastId);
         EpisodeResponseDto created = episodeService.createEpisode(podcastId, dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }

@@ -28,7 +28,6 @@ public class VideoService {
 
     @Transactional(readOnly = true)
     public List<VideoResponseDto> getAllVideos() {
-        log.debug("Запрос списка всех видео");
         return videoRepository.findAll().stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -37,14 +36,13 @@ public class VideoService {
     @Transactional(readOnly = true)
     @Cacheable(value = "videos", key = "#id")
     public VideoResponseDto getVideoById(Long id) {
-        log.debug("Запрос видео по id={}", id);
         Video video = videoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Видео с id " + id + " не найдено"));
 
         try {
             contentStatsService.recordView("VIDEO", id);
         } catch (Exception e) {
-            log.warn("Не удалось записать просмотр в Redis для видео id={}: {}", id, e.getMessage());
+            log.warn("Не удалось закэшировать просмотр видео id={}: {}", id, e.getMessage());
         }
 
         return mapToResponse(video);
@@ -52,7 +50,6 @@ public class VideoService {
 
     @Transactional
     public VideoResponseDto createVideo(VideoRequestDto dto) {
-        log.info("Создание видео: заголовок='{}', url='{}'", dto.getTitle(), dto.getUrl());
         Video video = Video.builder()
                 .title(dto.getTitle().trim())
                 .url(dto.getUrl().trim())
@@ -64,7 +61,6 @@ public class VideoService {
     @Transactional
     @CacheEvict(value = "videos", key = "#id")
     public UpsertResult<VideoResponseDto> putVideo(Long id, VideoRequestDto dto) {
-        log.info("Идемпотентное сохранение (PUT) видео с id={}", id);
         Optional<Video> existingOpt = videoRepository.findById(id);
 
         if (existingOpt.isPresent()) {
@@ -85,7 +81,6 @@ public class VideoService {
     @Transactional
     @CacheEvict(value = "videos", key = "#id")
     public void deleteVideo(Long id) {
-        log.info("Идемпотентное удаление видео id={}", id);
         if (videoRepository.existsById(id)) {
             videoRepository.deleteById(id);
             try {

@@ -31,14 +31,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/stats")
 @RequiredArgsConstructor
-@Tag(name = "Статистика и популярное (Redis)", description = "Сбор статистики просмотров и расчет рейтинга популярности через Redis Sorted Sets")
+@Tag(name = "Статистика", description = "Api-методы для работы со статистикой")
 public class StatsController {
 
     private final ContentStatsService contentStatsService;
 
     @Operation(summary = "Зафиксировать просмотр контента")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Просмотр успешно зафиксирован",
+            @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ContentStatsResponseDto.class))),
             @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
@@ -50,15 +50,15 @@ public class StatsController {
     })
     @PostMapping("/views")
     public ResponseEntity<ContentStatsResponseDto> recordView(@Valid @RequestBody RecordViewRequestDto dto) {
-        log.info("REST запрос POST /api/v1/stats/views: contentType={} contentId={}", dto.getContentType(), dto.getContentId());
+        log.info("POST /api/v1/stats/views");
         contentStatsService.recordView(dto.getContentType(), dto.getContentId());
         ContentStatsResponseDto stats = contentStatsService.getViewStats(dto.getContentType(), dto.getContentId());
         return ResponseEntity.ok(stats);
     }
 
-    @Operation(summary = "Получить рейтинг популярного контента (топ-10 за час или за все время)")
+    @Operation(summary = "Получить рейтинг популярного контента")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Рейтинг успешно сформирован",
+            @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = PopularContentDto.class)))),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
@@ -67,17 +67,17 @@ public class StatsController {
     })
     @GetMapping("/popular")
     public ResponseEntity<List<PopularContentDto>> getPopular(
-            @Parameter(description = "Максимальное количество элементов в топе (по умолчанию 10)", example = "10")
+            @Parameter(description = "Лимит записей", example = "10")
             @RequestParam(defaultValue = "10") int limit,
-            @Parameter(description = "Временное окно ('hour' для топа за час, 'total' за все время)", example = "hour")
+            @Parameter(description = "Окно (hour или total)", example = "hour")
             @RequestParam(defaultValue = "hour") String window) {
-        log.info("REST запрос GET /api/v1/stats/popular: limit={} window={}", limit, window);
+        log.info("GET /api/v1/stats/popular");
         return ResponseEntity.ok(contentStatsService.getPopularContent(limit, window));
     }
 
-    @Operation(summary = "Получить статистику просмотров конкретного материала")
+    @Operation(summary = "Получить статистику просмотров материала")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Статистика успешно получена",
+            @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ContentStatsResponseDto.class))),
             @ApiResponse(responseCode = "400", description = "Недопустимый тип контента",
@@ -91,9 +91,9 @@ public class StatsController {
     public ResponseEntity<ContentStatsResponseDto> getViewStats(
             @Parameter(description = "Тип контента (ARTICLE, VIDEO, PODCAST, EPISODE)", example = "ARTICLE")
             @PathVariable String contentType,
-            @Parameter(description = "Идентификатор материала", example = "1")
+            @Parameter(description = "ID материала", example = "1")
             @PathVariable Long contentId) {
-        log.info("REST запрос GET /api/v1/stats/views/{}/{}", contentType, contentId);
+        log.info("GET /api/v1/stats/views/{}/{}", contentType, contentId);
         return ResponseEntity.ok(contentStatsService.getViewStats(contentType, contentId));
     }
 }

@@ -16,7 +16,7 @@ import java.util.List;
 @Schema(description = "Формат ответа при ошибке")
 public class ErrorResponseDto {
 
-    @Schema(description = "Время возникновения ошибки", example = "2026-11-14T12:00:00Z")
+    @Schema(description = "Время возникновения ошибки", example = "2037-01-01T12:00:00Z")
     private Instant timestamp;
 
     @Schema(description = "HTTP статус код", example = "404")

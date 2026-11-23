@@ -29,14 +29,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/episodes")
 @RequiredArgsConstructor
-@Tag(name = "Эпизоды подкастов", description = "Управление отдельными эпизодами подкастов (CRUD, кэш в Redis, идемпотентные операции)")
+@Tag(name = "Эпизоды", description = "Api-методы для работы с эпизодами")
 public class EpisodeController {
 
     private final EpisodeService episodeService;
 
     @Operation(summary = "Получить эпизод по идентификатору")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Эпизод найден (кэшируется в Redis)",
+            @ApiResponse(responseCode = "200", description = "Эпизод найден",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = EpisodeResponseDto.class))),
             @ApiResponse(responseCode = "404", description = "Эпизод не найден",
@@ -49,11 +49,11 @@ public class EpisodeController {
     @GetMapping("/{id}")
     public ResponseEntity<EpisodeResponseDto> getEpisodeById(
             @Parameter(description = "ID эпизода", example = "1") @PathVariable Long id) {
-        log.info("REST запрос GET /api/v1/episodes/{}: получение эпизода", id);
+        log.info("GET /api/v1/episodes/{}", id);
         return ResponseEntity.ok(episodeService.getEpisodeById(id));
     }
 
-    @Operation(summary = "Идемпотентное создание или обновление эпизода (PUT)")
+    @Operation(summary = "Обновление эпизода (Создание при отсутствии)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Эпизод успешно обновлен",
                     content = @Content(mediaType = "application/json",
@@ -75,15 +75,15 @@ public class EpisodeController {
     public ResponseEntity<EpisodeResponseDto> putEpisode(
             @Parameter(description = "ID эпизода", example = "1") @PathVariable Long id,
             @Valid @RequestBody EpisodeRequestDto dto) {
-        log.info("REST запрос PUT /api/v1/episodes/{}: обновление/создание эпизода", id);
+        log.info("PUT /api/v1/episodes/{}", id);
         UpsertResult<EpisodeResponseDto> result = episodeService.putEpisode(id, dto);
         HttpStatus status = result.isCreated() ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).body(result.getData());
     }
 
-    @Operation(summary = "Идемпотентное удаление эпизода")
+    @Operation(summary = "Удаление эпизода")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Эпизод успешно удален (или уже отсутствовал)"),
+            @ApiResponse(responseCode = "204", description = "Эпизод удален (или уже отсутствовал)"),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class)))
@@ -91,7 +91,7 @@ public class EpisodeController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEpisode(
             @Parameter(description = "ID эпизода", example = "1") @PathVariable Long id) {
-        log.info("REST запрос DELETE /api/v1/episodes/{}: удаление эпизода", id);
+        log.info("DELETE /api/v1/episodes/{}", id);
         episodeService.deleteEpisode(id);
         return ResponseEntity.noContent().build();
     }

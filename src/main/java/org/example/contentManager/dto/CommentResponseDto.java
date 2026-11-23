@@ -15,34 +15,34 @@ import java.util.Map;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Ответ с данными комментария и деревом вложенных ответов")
+@Schema(description = "Данные комментария")
 public class CommentResponseDto {
 
-    @Schema(description = "MongoDB ObjectId комментария", example = "6644f123abc456def7890123")
+    @Schema(description = "Идентификатор", example = "6644f123abc456def7890123")
     private String id;
 
     @Schema(description = "Идентификатор материала", example = "1")
     private Long contentId;
 
-    @Schema(description = "Тип контента (опционально)", example = "ARTICLE")
+    @Schema(description = "Тип контента", example = "ARTICLE")
     private String contentType;
 
-    @Schema(description = "Автор комментария", example = "Алексей")
+    @Schema(description = "Автор", example = "John Silver")
     private String author;
 
-    @Schema(description = "Текст комментария", example = "Отличный материал!")
+    @Schema(description = "Текст", example = "Some comment")
     private String text;
 
-    @Schema(description = "ID родительского комментария (null для корневых)", example = "null")
+    @Schema(description = "ID родительского комментария", example = "null")
     private String parentCommentId;
 
-    @Schema(description = "Дата и время создания", example = "2026-11-14T12:00:00Z")
+    @Schema(description = "Дата создания", example = "2037-01-01T12:00:00Z")
     private Instant createdAt;
 
-    @Schema(description = "Гибкие метаданные (likes, tags, device и т.д.)")
+    @Schema(description = "Метаданные")
     private Map<String, Object> metadata;
 
-    @Schema(description = "Список вложенных ответов (дерево комментариев)")
+    @Schema(description = "Список вложенных ответов")
     @Builder.Default
     private List<CommentResponseDto> replies = new ArrayList<>();
 }

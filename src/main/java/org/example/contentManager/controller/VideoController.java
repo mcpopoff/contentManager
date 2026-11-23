@@ -33,14 +33,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/videos")
 @RequiredArgsConstructor
-@Tag(name = "Видео", description = "Управление видеоматериалами (CRUD, кэш в Redis, идемпотентные операции)")
+@Tag(name = "Видео", description = "Api-методы для работы с видео")
 public class VideoController {
 
     private final VideoService videoService;
 
     @Operation(summary = "Получить список всех видео")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Список видео успешно получен",
+            @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = VideoResponseDto.class)))),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
@@ -49,13 +49,13 @@ public class VideoController {
     })
     @GetMapping
     public ResponseEntity<List<VideoResponseDto>> getAllVideos() {
-        log.info("REST запрос GET /api/v1/videos: получение всех видео");
+        log.info("GET /api/v1/videos");
         return ResponseEntity.ok(videoService.getAllVideos());
     }
 
     @Operation(summary = "Получить видео по идентификатору")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Видео найдено (кэшируется в Redis)",
+            @ApiResponse(responseCode = "200", description = "Видео найдено",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = VideoResponseDto.class))),
             @ApiResponse(responseCode = "404", description = "Видео не найдено",
@@ -68,11 +68,11 @@ public class VideoController {
     @GetMapping("/{id}")
     public ResponseEntity<VideoResponseDto> getVideoById(
             @Parameter(description = "ID видео", example = "1") @PathVariable Long id) {
-        log.info("REST запрос GET /api/v1/videos/{}: получение видео", id);
+        log.info("GET /api/v1/videos/{}", id);
         return ResponseEntity.ok(videoService.getVideoById(id));
     }
 
-    @Operation(summary = "Создать новое видео")
+    @Operation(summary = "Добавить видео")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Видео успешно создано",
                     content = @Content(mediaType = "application/json",
@@ -86,12 +86,12 @@ public class VideoController {
     })
     @PostMapping
     public ResponseEntity<VideoResponseDto> createVideo(@Valid @RequestBody VideoRequestDto dto) {
-        log.info("REST запрос POST /api/v1/videos: создание видео '{}'", dto.getTitle());
+        log.info("POST /api/v1/videos");
         VideoResponseDto created = videoService.createVideo(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @Operation(summary = "Идемпотентное создание или обновление видео (PUT)")
+    @Operation(summary = "Обновление видео (Создание при отсутствии)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Видео успешно обновлено",
                     content = @Content(mediaType = "application/json",
@@ -110,13 +110,13 @@ public class VideoController {
     public ResponseEntity<VideoResponseDto> putVideo(
             @Parameter(description = "ID видео", example = "1") @PathVariable Long id,
             @Valid @RequestBody VideoRequestDto dto) {
-        log.info("REST запрос PUT /api/v1/videos/{}: обновление/создание видео", id);
+        log.info("PUT /api/v1/videos/{}", id);
         UpsertResult<VideoResponseDto> result = videoService.putVideo(id, dto);
         HttpStatus status = result.isCreated() ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).body(result.getData());
     }
 
-    @Operation(summary = "Идемпотентное удаление видео")
+    @Operation(summary = "Удаление видео")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Видео удалено (или уже отсутствовало)"),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
@@ -126,7 +126,7 @@ public class VideoController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteVideo(
             @Parameter(description = "ID видео", example = "1") @PathVariable Long id) {
-        log.info("REST запрос DELETE /api/v1/videos/{}: удаление видео", id);
+        log.info("DELETE /api/v1/videos/{}", id);
         videoService.deleteVideo(id);
         return ResponseEntity.noContent().build();
     }

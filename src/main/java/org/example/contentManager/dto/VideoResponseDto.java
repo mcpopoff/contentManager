@@ -13,13 +13,13 @@ import lombok.NoArgsConstructor;
 @Schema(description = "Данные видео")
 public class VideoResponseDto {
 
-    @Schema(description = "Идентификатор видео", example = "1")
+    @Schema(description = "Идентификатор", example = "1")
     private Long id;
 
-    @Schema(description = "Заголовок видео", example = "Разбор архитектуры микросервисов")
+    @Schema(description = "Заголовок", example = "Some title")
     private String title;
 
-    @Schema(description = "Ссылка на видео", example = "https://example.com/videos/architecture.mp4")
+    @Schema(description = "Ссылка на видео", example = "https://example.com/videos/sample.mp4")
     private String url;
 
     @Schema(description = "Длительность в секундах", example = "3600")

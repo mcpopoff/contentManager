@@ -16,10 +16,10 @@ import java.util.List;
 @Schema(description = "Данные подкаста")
 public class PodcastResponseDto {
 
-    @Schema(description = "Идентификатор подкаста", example = "1")
+    @Schema(description = "Идентификатор", example = "1")
     private Long id;
 
-    @Schema(description = "Название подкаста", example = "IT Разговоры")
+    @Schema(description = "Название подкаста", example = "Some podcast")
     private String title;
 
     @Schema(description = "Список эпизодов")

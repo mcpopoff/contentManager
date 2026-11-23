@@ -33,12 +33,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/comments")
 @RequiredArgsConstructor
-@Tag(name = "Комментарии (MongoDB)", description = "Управление комментариями и древовидными обсуждениями любого контента")
+@Tag(name = "Комментарии", description = "Api-методы для работы с комментариями")
 public class CommentController {
 
     private final CommentService commentService;
 
-    @Operation(summary = "Создать корневой комментарий к материалу")
+    @Operation(summary = "Добавить комментарий к материалу")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Комментарий успешно создан",
                     content = @Content(mediaType = "application/json",
@@ -52,7 +52,7 @@ public class CommentController {
     })
     @PostMapping
     public ResponseEntity<CommentResponseDto> createComment(@Valid @RequestBody CommentRequestDto dto) {
-        log.info("REST запрос POST /api/v1/comments: contentId={} author={}", dto.getContentId(), dto.getAuthor());
+        log.info("POST /api/v1/comments");
         CommentResponseDto created = commentService.createComment(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
@@ -77,14 +77,14 @@ public class CommentController {
             @Parameter(description = "ID родительского комментария", example = "6644f123abc456def7890123")
             @PathVariable String commentId,
             @Valid @RequestBody CommentReplyRequestDto dto) {
-        log.info("REST запрос POST /api/v1/comments/{}/replies: author={}", commentId, dto.getAuthor());
+        log.info("POST /api/v1/comments/{}/replies", commentId);
         CommentResponseDto reply = commentService.addReply(commentId, dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(reply);
     }
 
     @Operation(summary = "Получить дерево комментариев для выбранного контента")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Дерево комментариев успешно получено",
+            @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = CommentResponseDto.class)))),
             @ApiResponse(responseCode = "400", description = "Некорректный идентификатор",
@@ -100,11 +100,11 @@ public class CommentController {
             @RequestParam Long contentId,
             @Parameter(description = "Тип контента (опционально: ARTICLE, VIDEO, PODCAST, EPISODE)", example = "ARTICLE")
             @RequestParam(required = false) String contentType) {
-        log.info("REST запрос GET /api/v1/comments/tree: contentId={}", contentId);
+        log.info("GET /api/v1/comments/tree");
         return ResponseEntity.ok(commentService.getCommentTree(contentId));
     }
 
-    @Operation(summary = "Получить комментарий по ID")
+    @Operation(summary = "Получить комментарий по идентификатору")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Комментарий найден",
                     content = @Content(mediaType = "application/json",
@@ -120,13 +120,13 @@ public class CommentController {
     public ResponseEntity<CommentResponseDto> getCommentById(
             @Parameter(description = "ID комментария в MongoDB", example = "6644f123abc456def7890123")
             @PathVariable String id) {
-        log.info("REST запрос GET /api/v1/comments/{}", id);
+        log.info("GET /api/v1/comments/{}", id);
         return ResponseEntity.ok(commentService.getCommentById(id));
     }
 
-    @Operation(summary = "Удалить комментарий и все его вложенные ответы")
+    @Operation(summary = "Удаление комментария")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Комментарий успешно удален"),
+            @ApiResponse(responseCode = "204", description = "Комментарий удален (или уже отсутствовал)"),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class)))
@@ -135,7 +135,7 @@ public class CommentController {
     public ResponseEntity<Void> deleteComment(
             @Parameter(description = "ID комментария в MongoDB", example = "6644f123abc456def7890123")
             @PathVariable String id) {
-        log.info("REST запрос DELETE /api/v1/comments/{}", id);
+        log.info("DELETE /api/v1/comments/{}", id);
         commentService.deleteComment(id);
         return ResponseEntity.noContent().build();
     }

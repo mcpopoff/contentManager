@@ -33,14 +33,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/articles")
 @RequiredArgsConstructor
-@Tag(name = "Статьи", description = "Управление статьями медиапортала (CRUD, кэш в Redis, идемпотентные операции)")
+@Tag(name = "Статьи", description = "Api-методы для работы со статьями")
 public class ArticleController {
 
     private final ArticleService articleService;
 
     @Operation(summary = "Получить список всех статей")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Список статей успешно получен",
+            @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = ArticleResponseDto.class)))),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
@@ -49,13 +49,13 @@ public class ArticleController {
     })
     @GetMapping
     public ResponseEntity<List<ArticleResponseDto>> getAllArticles() {
-        log.info("REST запрос GET /api/v1/articles: получение всех статей");
+        log.info("GET /api/v1/articles");
         return ResponseEntity.ok(articleService.getAllArticles());
     }
 
     @Operation(summary = "Получить статью по идентификатору")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Статья найдена (кэшируется в Redis)",
+            @ApiResponse(responseCode = "200", description = "Статья найдена",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ArticleResponseDto.class))),
             @ApiResponse(responseCode = "404", description = "Статья не найдена",
@@ -68,11 +68,11 @@ public class ArticleController {
     @GetMapping("/{id}")
     public ResponseEntity<ArticleResponseDto> getArticleById(
             @Parameter(description = "ID статьи", example = "1") @PathVariable Long id) {
-        log.info("REST запрос GET /api/v1/articles/{}: получение статьи", id);
+        log.info("GET /api/v1/articles/{}", id);
         return ResponseEntity.ok(articleService.getArticleById(id));
     }
 
-    @Operation(summary = "Создать новую статью")
+    @Operation(summary = "Добавить статью")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Статья успешно создана",
                     content = @Content(mediaType = "application/json",
@@ -86,12 +86,12 @@ public class ArticleController {
     })
     @PostMapping
     public ResponseEntity<ArticleResponseDto> createArticle(@Valid @RequestBody ArticleRequestDto dto) {
-        log.info("REST запрос POST /api/v1/articles: создание статьи '{}'", dto.getTitle());
+        log.info("POST /api/v1/articles");
         ArticleResponseDto created = articleService.createArticle(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @Operation(summary = "Идемпотентное создание или обновление статьи (PUT)")
+    @Operation(summary = "Обновление статьи (Создание при отсутствии)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Статья успешно обновлена",
                     content = @Content(mediaType = "application/json",
@@ -110,13 +110,13 @@ public class ArticleController {
     public ResponseEntity<ArticleResponseDto> putArticle(
             @Parameter(description = "ID статьи", example = "1") @PathVariable Long id,
             @Valid @RequestBody ArticleRequestDto dto) {
-        log.info("REST запрос PUT /api/v1/articles/{}: идемпотентное обновление/создание", id);
+        log.info("PUT /api/v1/articles/{}", id);
         UpsertResult<ArticleResponseDto> result = articleService.putArticle(id, dto);
         HttpStatus status = result.isCreated() ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).body(result.getData());
     }
 
-    @Operation(summary = "Идемпотентное удаление статьи")
+    @Operation(summary = "Удаление статьи")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Статья удалена (или уже отсутствовала)"),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
@@ -126,7 +126,7 @@ public class ArticleController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteArticle(
             @Parameter(description = "ID статьи", example = "1") @PathVariable Long id) {
-        log.info("REST запрос DELETE /api/v1/articles/{}: удаление статьи", id);
+        log.info("DELETE /api/v1/articles/{}", id);
         articleService.deleteArticle(id);
         return ResponseEntity.noContent().build();
     }

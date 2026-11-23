@@ -14,17 +14,17 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Запрос на создание или обновление видео")
+@Schema(description = "Запрос на добавление или обновление видео")
 public class VideoRequestDto {
 
     @NotBlank(message = "Заголовок видео обязателен")
     @Size(max = 255, message = "Заголовок не должен превышать 255 символов")
-    @Schema(description = "Заголовок видео", example = "Разбор архитектуры микросервисов")
+    @Schema(description = "Заголовок", example = "Some title")
     private String title;
 
     @NotBlank(message = "URL видео обязателен")
     @Size(max = 1024, message = "URL не должен превышать 1024 символов")
-    @Schema(description = "Ссылка на видео", example = "https://example.com/videos/architecture.mp4")
+    @Schema(description = "Ссылка на видео", example = "https://example.com/videos/sample.mp4")
     private String url;
 
     @NotNull(message = "Длительность обязательна")

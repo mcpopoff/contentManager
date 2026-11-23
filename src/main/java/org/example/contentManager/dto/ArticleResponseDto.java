@@ -15,18 +15,18 @@ import java.time.Instant;
 @Schema(description = "Данные статьи")
 public class ArticleResponseDto {
 
-    @Schema(description = "Идентификатор статьи", example = "1")
+    @Schema(description = "Идентификатор", example = "1")
     private Long id;
 
-    @Schema(description = "Заголовок статьи", example = "Введение в Spring Boot 4")
+    @Schema(description = "Заголовок", example = "Some title")
     private String title;
 
-    @Schema(description = "Текст статьи", example = "Полное руководство по разработке веб-приложений...")
+    @Schema(description = "Текст", example = "Some description")
     private String content;
 
-    @Schema(description = "Автор статьи", example = "Иван Иванов")
+    @Schema(description = "Автор", example = "John Silver")
     private String author;
 
-    @Schema(description = "Дата публикации (UTC)", example = "2026-11-14T10:00:00Z")
+    @Schema(description = "Дата публикации", example = "2037-01-01T10:00:00Z")
     private Instant publishedAt;
 }

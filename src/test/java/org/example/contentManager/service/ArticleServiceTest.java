@@ -30,6 +30,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+@DisplayName("Модульные тесты ArticleService")
 class ArticleServiceTest {
 
     @Mock
@@ -61,7 +62,6 @@ class ArticleServiceTest {
                 .title("Тестовая статья")
                 .content("Содержимое статьи")
                 .author("Тестовый автор")
-                .publishedAt(Instant.parse("2026-11-14T10:00:00Z"))
                 .build();
     }
 
@@ -123,7 +123,6 @@ class ArticleServiceTest {
                 .title("Обновленный заголовок")
                 .content("Обновленный текст")
                 .author("Новый автор")
-                .publishedAt(Instant.parse("2026-11-14T12:00:00Z"))
                 .build();
 
         when(articleRepository.findById(1L)).thenReturn(Optional.of(article));
@@ -146,7 +145,7 @@ class ArticleServiceTest {
                 .title(requestDto.getTitle())
                 .content(requestDto.getContent())
                 .author(requestDto.getAuthor())
-                .publishedAt(requestDto.getPublishedAt())
+                .publishedAt(Instant.now())
                 .build();
 
         when(articleRepository.findById(999L))

@@ -14,6 +14,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,7 +29,6 @@ public class ArticleService {
 
     @Transactional(readOnly = true)
     public List<ArticleResponseDto> getAllArticles() {
-        log.debug("Запрос списка всех статей");
         return articleRepository.findAll().stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -37,15 +37,12 @@ public class ArticleService {
     @Transactional(readOnly = true)
     @Cacheable(value = "articles", key = "#id")
     public ArticleResponseDto getArticleById(Long id) {
-        log.debug("Запрос статьи по id={}", id);
         Article article = articleRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Статья с id " + id + " не найдена"));
-
-        // Учет просмотра в Redis (асинхронно / защищено от сбоев)
         try {
             contentStatsService.recordView("ARTICLE", id);
         } catch (Exception e) {
-            log.warn("Не удалось записать просмотр в Redis для статьи id={}: {}", id, e.getMessage());
+            log.warn("Не удалось закэшировать просмотр статьи id={}: {}", id, e.getMessage());
         }
 
         return mapToResponse(article);
@@ -53,12 +50,11 @@ public class ArticleService {
 
     @Transactional
     public ArticleResponseDto createArticle(ArticleRequestDto dto) {
-        log.info("Создание новой статьи: заголовок='{}', автор='{}'", dto.getTitle(), dto.getAuthor());
         Article article = Article.builder()
                 .title(dto.getTitle().trim())
                 .content(dto.getContent().trim())
                 .author(dto.getAuthor().trim())
-                .publishedAt(dto.getPublishedAt())
+                .publishedAt(Instant.now())
                 .build();
         return mapToResponse(articleRepository.save(article));
     }
@@ -66,21 +62,20 @@ public class ArticleService {
     @Transactional
     @CacheEvict(value = "articles", key = "#id")
     public UpsertResult<ArticleResponseDto> putArticle(Long id, ArticleRequestDto dto) {
-        log.info("Идемпотентное сохранение (PUT) статьи с id={}", id);
         Optional<Article> existingOpt = articleRepository.findById(id);
+        Instant now = Instant.now();
 
         if (existingOpt.isPresent()) {
             Article article = existingOpt.get();
             article.setTitle(dto.getTitle().trim());
             article.setContent(dto.getContent().trim());
             article.setAuthor(dto.getAuthor().trim());
-            article.setPublishedAt(dto.getPublishedAt());
+            article.setPublishedAt(now);
             Article updated = articleRepository.save(article);
             return new UpsertResult<>(mapToResponse(updated), false);
         } else {
-            // Создание ресурса по соглашению PUT (upsert с заданным ID)
             articleRepository.upsertWithId(id, dto.getTitle().trim(), dto.getContent().trim(),
-                    dto.getAuthor().trim(), dto.getPublishedAt());
+                    dto.getAuthor().trim(), now);
             Article created = articleRepository.findById(id)
                     .orElseThrow(() -> new IllegalStateException("Не удалось получить созданную статью id=" + id));
             return new UpsertResult<>(mapToResponse(created), true);
@@ -90,7 +85,6 @@ public class ArticleService {
     @Transactional
     @CacheEvict(value = "articles", key = "#id")
     public void deleteArticle(Long id) {
-        log.info("Идемпотентное удаление статьи id={}", id);
         if (articleRepository.existsById(id)) {
             articleRepository.deleteById(id);
             try {

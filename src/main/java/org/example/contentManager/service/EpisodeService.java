@@ -31,7 +31,6 @@ public class EpisodeService {
 
     @Transactional(readOnly = true)
     public List<EpisodeResponseDto> getEpisodesByPodcastId(Long podcastId) {
-        log.debug("Запрос всех эпизодов подкаста id={}", podcastId);
         if (!podcastRepository.existsById(podcastId)) {
             throw new ResourceNotFoundException("Подкаст с id " + podcastId + " не найден");
         }
@@ -43,14 +42,13 @@ public class EpisodeService {
     @Transactional(readOnly = true)
     @Cacheable(value = "episodes", key = "#episodeId")
     public EpisodeResponseDto getEpisodeById(Long episodeId) {
-        log.debug("Запрос эпизода по id={}", episodeId);
         Episode episode = episodeRepository.findById(episodeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Эпизод с id " + episodeId + " не найден"));
 
         try {
             contentStatsService.recordView("EPISODE", episodeId);
         } catch (Exception e) {
-            log.warn("Не удалось записать просмотр в Redis для эпизода id={}: {}", episodeId, e.getMessage());
+            log.warn("Не удалось закэшировать просмотр эпизода id={}: {}", episodeId, e.getMessage());
         }
 
         return mapToResponse(episode);
@@ -59,7 +57,6 @@ public class EpisodeService {
     @Transactional
     @CacheEvict(value = "podcasts", allEntries = true)
     public EpisodeResponseDto createEpisode(Long podcastId, EpisodeRequestDto dto) {
-        log.info("Создание эпизода для подкаста id={}: '{}'", podcastId, dto.getTitle());
         Podcast podcast = podcastRepository.findById(podcastId)
                 .orElseThrow(() -> new ResourceNotFoundException("Подкаст с id " + podcastId + " не найден"));
 
@@ -78,7 +75,6 @@ public class EpisodeService {
     @Transactional
     @CacheEvict(value = {"episodes", "podcasts"}, allEntries = true)
     public UpsertResult<EpisodeResponseDto> putEpisode(Long episodeId, EpisodeRequestDto dto) {
-        log.info("Идемпотентное сохранение (PUT) эпизода с id={}", episodeId);
         Optional<Episode> existingOpt = episodeRepository.findById(episodeId);
 
         if (existingOpt.isPresent()) {
@@ -100,7 +96,6 @@ public class EpisodeService {
         } else {
             Long targetPodcastId = dto.getPodcastId();
             if (targetPodcastId == null) {
-                // Если podcastId не указан, берем первый существующий подкаст или сообщаем об ошибке
                 targetPodcastId = podcastRepository.findAll().stream()
                         .findFirst()
                         .map(Podcast::getId)
@@ -120,7 +115,6 @@ public class EpisodeService {
     @Transactional
     @CacheEvict(value = {"episodes", "podcasts"}, allEntries = true)
     public void deleteEpisode(Long episodeId) {
-        log.info("Идемпотентное удаление эпизода id={}", episodeId);
         episodeRepository.findById(episodeId).ifPresent(episode -> {
             if (episode.getPodcast() != null) {
                 episode.getPodcast().removeEpisode(episode);

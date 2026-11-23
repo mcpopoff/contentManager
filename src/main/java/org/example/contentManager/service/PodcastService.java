@@ -32,7 +32,6 @@ public class PodcastService {
 
     @Transactional(readOnly = true)
     public List<PodcastResponseDto> getAllPodcasts() {
-        log.debug("Запрос списка всех подкастов");
         return podcastRepository.findAll().stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -41,14 +40,13 @@ public class PodcastService {
     @Transactional(readOnly = true)
     @Cacheable(value = "podcasts", key = "#id")
     public PodcastResponseDto getPodcastById(Long id) {
-        log.debug("Запрос подкаста по id={}", id);
         Podcast podcast = podcastRepository.findWithEpisodesById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Подкаст с id " + id + " не найден"));
 
         try {
             contentStatsService.recordView("PODCAST", id);
         } catch (Exception e) {
-            log.warn("Не удалось записать просмотр в Redis для подкаста id={}: {}", id, e.getMessage());
+            log.warn("Не удалось закэшировать просмотр подкаста id={}: {}", id, e.getMessage());
         }
 
         return mapToResponse(podcast);
@@ -56,7 +54,6 @@ public class PodcastService {
 
     @Transactional
     public PodcastResponseDto createPodcast(PodcastRequestDto dto) {
-        log.info("Создание подкаста: заголовок='{}'", dto.getTitle());
         Podcast podcast = Podcast.builder()
                 .title(dto.getTitle().trim())
                 .build();
@@ -66,7 +63,6 @@ public class PodcastService {
     @Transactional
     @CacheEvict(value = "podcasts", key = "#id")
     public UpsertResult<PodcastResponseDto> putPodcast(Long id, PodcastRequestDto dto) {
-        log.info("Идемпотентное сохранение (PUT) подкаста с id={}", id);
         Optional<Podcast> existingOpt = podcastRepository.findById(id);
 
         if (existingOpt.isPresent()) {
@@ -85,7 +81,6 @@ public class PodcastService {
     @Transactional
     @CacheEvict(value = "podcasts", key = "#id")
     public void deletePodcast(Long id) {
-        log.info("Идемпотентное удаление подкаста id={}", id);
         if (podcastRepository.existsById(id)) {
             podcastRepository.deleteById(id);
             try {

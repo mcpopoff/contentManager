@@ -49,7 +49,6 @@ class ArticleControllerIntegrationTest {
                 .title("Интеграционный тест")
                 .content("Тестирование Spring Boot с базой данных")
                 .author("Тестировщик")
-                .publishedAt(Instant.parse("2026-11-14T10:00:00Z"))
                 .build();
 
         mockMvc.perform(post("/api/v1/articles")
@@ -70,7 +69,6 @@ class ArticleControllerIntegrationTest {
                 .title("") // Пустой заголовок
                 .content("")
                 .author(null)
-                .publishedAt(null)
                 .build();
 
         mockMvc.perform(post("/api/v1/articles")
@@ -121,7 +119,6 @@ class ArticleControllerIntegrationTest {
                 .title("Новый заголовок")
                 .content("Новый контент")
                 .author("Новый автор")
-                .publishedAt(Instant.parse("2026-11-14T11:00:00Z"))
                 .build();
 
         mockMvc.perform(put("/api/v1/articles/" + saved.getId())
@@ -158,7 +155,6 @@ class ArticleControllerIntegrationTest {
                 .title("Новая статья через PUT")
                 .content("Контент созданный через PUT запрос")
                 .author("Тестер")
-                .publishedAt(Instant.parse("2026-11-14T12:00:00Z"))
                 .build();
 
         mockMvc.perform(put("/api/v1/articles/8888")
