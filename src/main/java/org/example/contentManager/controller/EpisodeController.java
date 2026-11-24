@@ -10,17 +10,15 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.contentManager.dto.EpisodeRequestDto;
 import org.example.contentManager.dto.EpisodeResponseDto;
+import org.example.contentManager.dto.EpisodeUpdateRequestDto;
 import org.example.contentManager.dto.ErrorResponseDto;
-import org.example.contentManager.dto.UpsertResult;
 import org.example.contentManager.service.EpisodeService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,32 +51,27 @@ public class EpisodeController {
         return ResponseEntity.ok(episodeService.getEpisodeById(id));
     }
 
-    @Operation(summary = "Обновление эпизода (Создание при отсутствии)")
+    @Operation(summary = "Обновление эпизода")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Эпизод успешно обновлен",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = EpisodeResponseDto.class))),
-            @ApiResponse(responseCode = "201", description = "Эпизод успешно создан по указанному ID",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = EpisodeResponseDto.class))),
             @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Указанный подкаст не найден",
+            @ApiResponse(responseCode = "404", description = "Эпизод или указанный подкаст не найден",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class)))
     })
-    @PutMapping("/{id}")
-    public ResponseEntity<EpisodeResponseDto> putEpisode(
+    @PatchMapping("/{id}")
+    public ResponseEntity<EpisodeResponseDto> updateEpisode(
             @Parameter(description = "ID эпизода", example = "1") @PathVariable Long id,
-            @Valid @RequestBody EpisodeRequestDto dto) {
-        log.info("PUT /api/v1/episodes/{}", id);
-        UpsertResult<EpisodeResponseDto> result = episodeService.putEpisode(id, dto);
-        HttpStatus status = result.isCreated() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(status).body(result.getData());
+            @Valid @RequestBody EpisodeUpdateRequestDto dto) {
+        log.info("PATCH /api/v1/episodes/{}", id);
+        return ResponseEntity.ok(episodeService.updateEpisode(id, dto));
     }
 
     @Operation(summary = "Удаление эпизода")

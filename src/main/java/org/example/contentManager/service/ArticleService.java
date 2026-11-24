@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.ArticleRequestDto;
 import org.example.contentManager.dto.ArticleResponseDto;
-import org.example.contentManager.dto.UpsertResult;
+import org.example.contentManager.dto.ArticleUpdateRequestDto;
 import org.example.contentManager.entity.Article;
 import org.example.contentManager.exception.ResourceNotFoundException;
 import org.example.contentManager.repository.ArticleRepository;
@@ -16,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -61,25 +60,31 @@ public class ArticleService {
 
     @Transactional
     @CacheEvict(value = "articles", key = "#id")
-    public UpsertResult<ArticleResponseDto> putArticle(Long id, ArticleRequestDto dto) {
-        Optional<Article> existingOpt = articleRepository.findById(id);
-        Instant now = Instant.now();
+    public ArticleResponseDto updateArticle(Long id, ArticleUpdateRequestDto dto) {
+        Article article = articleRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Статья с id " + id + " не найдена"));
 
-        if (existingOpt.isPresent()) {
-            Article article = existingOpt.get();
+        if (dto.getTitle() != null) {
+            if (dto.getTitle().trim().isEmpty()) {
+                throw new IllegalArgumentException("Заголовок статьи не должен быть пустым");
+            }
             article.setTitle(dto.getTitle().trim());
-            article.setContent(dto.getContent().trim());
-            article.setAuthor(dto.getAuthor().trim());
-            article.setPublishedAt(now);
-            Article updated = articleRepository.save(article);
-            return new UpsertResult<>(mapToResponse(updated), false);
-        } else {
-            articleRepository.upsertWithId(id, dto.getTitle().trim(), dto.getContent().trim(),
-                    dto.getAuthor().trim(), now);
-            Article created = articleRepository.findById(id)
-                    .orElseThrow(() -> new IllegalStateException("Не удалось получить созданную статью id=" + id));
-            return new UpsertResult<>(mapToResponse(created), true);
         }
+        if (dto.getContent() != null) {
+            if (dto.getContent().trim().isEmpty()) {
+                throw new IllegalArgumentException("Текст статьи не должен быть пустым");
+            }
+            article.setContent(dto.getContent().trim());
+        }
+        if (dto.getAuthor() != null) {
+            if (dto.getAuthor().trim().isEmpty()) {
+                throw new IllegalArgumentException("Автор статьи не должен быть пустым");
+            }
+            article.setAuthor(dto.getAuthor().trim());
+        }
+        article.setPublishedAt(Instant.now());
+
+        return mapToResponse(articleRepository.save(article));
     }
 
     @Transactional

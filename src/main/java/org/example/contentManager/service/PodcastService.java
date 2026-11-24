@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.EpisodeResponseDto;
 import org.example.contentManager.dto.PodcastRequestDto;
 import org.example.contentManager.dto.PodcastResponseDto;
-import org.example.contentManager.dto.UpsertResult;
+import org.example.contentManager.dto.PodcastUpdateRequestDto;
 import org.example.contentManager.entity.Episode;
 import org.example.contentManager.entity.Podcast;
 import org.example.contentManager.exception.ResourceNotFoundException;
@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -62,20 +61,18 @@ public class PodcastService {
 
     @Transactional
     @CacheEvict(value = "podcasts", key = "#id")
-    public UpsertResult<PodcastResponseDto> putPodcast(Long id, PodcastRequestDto dto) {
-        Optional<Podcast> existingOpt = podcastRepository.findById(id);
+    public PodcastResponseDto updatePodcast(Long id, PodcastUpdateRequestDto dto) {
+        Podcast podcast = podcastRepository.findWithEpisodesById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Подкаст с id " + id + " не найден"));
 
-        if (existingOpt.isPresent()) {
-            Podcast podcast = existingOpt.get();
+        if (dto.getTitle() != null) {
+            if (dto.getTitle().trim().isEmpty()) {
+                throw new IllegalArgumentException("Название подкаста не должно быть пустым");
+            }
             podcast.setTitle(dto.getTitle().trim());
-            Podcast updated = podcastRepository.save(podcast);
-            return new UpsertResult<>(mapToResponse(updated), false);
-        } else {
-            podcastRepository.upsertWithId(id, dto.getTitle().trim());
-            Podcast created = podcastRepository.findById(id)
-                    .orElseThrow(() -> new IllegalStateException("Не удалось получить созданный подкаст id=" + id));
-            return new UpsertResult<>(mapToResponse(created), true);
         }
+
+        return mapToResponse(podcastRepository.save(podcast));
     }
 
     @Transactional

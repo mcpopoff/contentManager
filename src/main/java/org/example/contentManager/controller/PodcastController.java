@@ -16,16 +16,16 @@ import org.example.contentManager.dto.EpisodeResponseDto;
 import org.example.contentManager.dto.ErrorResponseDto;
 import org.example.contentManager.dto.PodcastRequestDto;
 import org.example.contentManager.dto.PodcastResponseDto;
-import org.example.contentManager.dto.UpsertResult;
+import org.example.contentManager.dto.PodcastUpdateRequestDto;
 import org.example.contentManager.service.EpisodeService;
 import org.example.contentManager.service.PodcastService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -95,29 +95,27 @@ public class PodcastController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @Operation(summary = "Обновление подкаста (Создание при отсутствии)")
+    @Operation(summary = "Обновление подкаста")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Подкаст успешно обновлен",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = PodcastResponseDto.class))),
-            @ApiResponse(responseCode = "201", description = "Подкаст успешно создан по указанному ID",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = PodcastResponseDto.class))),
             @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "404", description = "Подкаст не найден",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class)))
     })
-    @PutMapping("/{id}")
-    public ResponseEntity<PodcastResponseDto> putPodcast(
+    @PatchMapping("/{id}")
+    public ResponseEntity<PodcastResponseDto> updatePodcast(
             @Parameter(description = "ID подкаста", example = "1") @PathVariable Long id,
-            @Valid @RequestBody PodcastRequestDto dto) {
-        log.info("PUT /api/v1/podcasts/{}", id);
-        UpsertResult<PodcastResponseDto> result = podcastService.putPodcast(id, dto);
-        HttpStatus status = result.isCreated() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(status).body(result.getData());
+            @Valid @RequestBody PodcastUpdateRequestDto dto) {
+        log.info("PATCH /api/v1/podcasts/{}", id);
+        return ResponseEntity.ok(podcastService.updatePodcast(id, dto));
     }
 
     @Operation(summary = "Удаление подкаста")

@@ -43,11 +43,11 @@ class DataGeneratorControllerIntegrationTest {
     @DisplayName("DataGenerator API: Генерация тестовых данных и последующая полная очистка")
     void testSeedAndClearData() throws Exception {
         // 1. Очищаем перед тестом
-        mockMvc.perform(delete("/api/v1/data-generator/clear"))
+        mockMvc.perform(delete("/api/v1/data-generator"))
                 .andExpect(status().isOk());
 
         // 2. Вызываем генерацию данных
-        mockMvc.perform(post("/api/v1/data-generator/seed"))
+        mockMvc.perform(post("/api/v1/data-generator"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.articlesCount", is(10)))
                 .andExpect(jsonPath("$.videosCount", is(10)))
@@ -59,7 +59,7 @@ class DataGeneratorControllerIntegrationTest {
         assertThat(episodeRepository.count()).isGreaterThanOrEqualTo(20);
 
         // 3. Вызываем полную очистку данных
-        mockMvc.perform(delete("/api/v1/data-generator/clear"))
+        mockMvc.perform(delete("/api/v1/data-generator"))
                 .andExpect(status().isOk());
 
         assertThat(articleRepository.count()).isZero();

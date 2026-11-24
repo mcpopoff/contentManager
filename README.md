@@ -63,15 +63,14 @@
 
 ---
 
-## Идемпотентность API методов и соглашение PUT
+## Методы API: частичное обновление (PATCH) и идемпотентность
 
-В соответствии с RFC 7231 / RFC 9110:
+В соответствии с RFC 5789, RFC 7231 и RFC 9110:
 - **`GET`**: безопасный и идемпотентный метод чтения.
-- **`PUT` (`putArticle`, `putVideo`, `putPodcast`, `putEpisode`)**:
-  - Реализует семантику **UPSERT**:
-    - Если ресурс с переданным `ID` существует — обновляет его поля и возвращает **`200 OK`**.
-    - Если ресурс с переданным `ID` отсутствует — создает новый ресурс с данным `ID` и возвращает **`201 Created`**.
-  - Повторный вызов PUT с тем же телом не меняет состояние сервера и возвращает одинаковый результат (100% идемпотентность).
+- **`PATCH` (`updateArticle`, `updateVideo`, `updatePodcast`, `updateEpisode`)**:
+  - Частичное обновление: обновляет **только переданные (не-null) поля** ресурса, сохраняя остальные поля без изменений.
+  - Если ресурс с переданным `ID` существует — обновляет переданные поля и возвращает **`200 OK`**.
+  - Если ресурс с указанным `ID` отсутствует — возвращает **`404 Not Found`** (метод не создает ресурс при отсутствии).
 - **`DELETE`**:
   - Идемпотентный метод: при удалении существующего ресурса он удаляется, а при повторном вызове сервер возвращает **`204 No Content`** без ошибки 404, так как желаемое состояние (отсутствие ресурса) уже достигнуто.
 
@@ -177,7 +176,7 @@ docker compose down -v
 
 ### Шаг 1. Наполнение БД тестовыми данными (Data Generator)
 ```bash
-curl -X POST http://localhost:8080/api/v1/data-generator/seed
+curl -X POST http://localhost:8080/api/v1/data-generator
 ```
 *Ответ: сгенерировано 10 статей, 10 видео, 10 подкастов (с 2-7 эпизодами каждый), 20 комментариев в MongoDB и просмотры в Redis.*
 
@@ -202,36 +201,31 @@ curl -X POST http://localhost:8080/api/v1/comments/ROOT_COMMENT_ID/replies \
   }'
 ```
 
-### Шаг 5. Проверка идемпотентного PUT (Upsert статьи с новым ID 999)
+### Шаг 5. Частичное обновление статьи (PATCH)
 ```bash
-curl -X PUT http://localhost:8080/api/v1/articles/999 \
+# Обновление существующей статьи (например, id=1, обновляем только заголовок)
+curl -X PATCH http://localhost:8080/api/v1/articles/1 \
   -H "Content-Type: application/json" \
   -d '{
-    "title": "Новая статья через PUT",
-    "content": "Содержимое создано через идемпотентный вызов PUT",
-    "author": "Инженер",
-    "publishedAt": "2026-11-14T10:00:00Z"
+    "title": "Обновленный заголовок через PATCH"
   }'
 ```
-*HTTP-статус: `201 Created` при первом создании.*
+*HTTP-статус: `200 OK` (обновлены только переданные поля, остальные поля сохранены).*
 
-Повторный вызов той же команды:
+Попытка обновления несуществующего ресурса:
 ```bash
-curl -X PUT http://localhost:8080/api/v1/articles/999 \
+curl -i -X PATCH http://localhost:8080/api/v1/articles/99999 \
   -H "Content-Type: application/json" \
   -d '{
-    "title": "Новая статья через PUT",
-    "content": "Содержимое создано через идемпотентный вызов PUT",
-    "author": "Инженер",
-    "publishedAt": "2026-11-14T10:00:00Z"
+    "title": "Несуществующая статья"
   }'
 ```
-*HTTP-статус: `200 OK` (ресурс обновлен, состояние сервера идентично).*
+*HTTP-статус: `404 Not Found` (метод PATCH не создает новый ресурс).*
 
 ### Шаг 6. Проверка идемпотентного DELETE
 ```bash
-curl -i -X DELETE http://localhost:8080/api/v1/articles/999
-curl -i -X DELETE http://localhost:8080/api/v1/articles/999
+curl -i -X DELETE http://localhost:8080/api/v1/articles/1
+curl -i -X DELETE http://localhost:8080/api/v1/articles/1
 ```
 *Оба вызова возвращают `204 No Content` без ошибок.*
 
@@ -245,6 +239,6 @@ curl -i -X POST http://localhost:8080/api/v1/articles \
 
 ### Шаг 8. Полная очистка БД, MongoDB и кэшей
 ```bash
-curl -X DELETE http://localhost:8080/api/v1/data-generator/clear
+curl -X DELETE http://localhost:8080/api/v1/data-generator
 ```
 *Ответ: все хранилища и кэши успешно очищены.*

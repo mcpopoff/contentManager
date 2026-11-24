@@ -14,7 +14,7 @@ import java.util.Map;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Запрос на добавление вложенного ответа на комментарий")
+@Schema(description = "Запрос на добавление ответа на комментарий")
 public class CommentReplyRequestDto {
 
     @NotBlank(message = "Имя автора обязательно")

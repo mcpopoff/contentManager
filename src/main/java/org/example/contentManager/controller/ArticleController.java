@@ -13,16 +13,16 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.ArticleRequestDto;
 import org.example.contentManager.dto.ArticleResponseDto;
+import org.example.contentManager.dto.ArticleUpdateRequestDto;
 import org.example.contentManager.dto.ErrorResponseDto;
-import org.example.contentManager.dto.UpsertResult;
 import org.example.contentManager.service.ArticleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -91,29 +91,27 @@ public class ArticleController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @Operation(summary = "Обновление статьи (Создание при отсутствии)")
+    @Operation(summary = "Обновление статьи")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Статья успешно обновлена",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ArticleResponseDto.class))),
-            @ApiResponse(responseCode = "201", description = "Статья успешно создана по указанному ID",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ArticleResponseDto.class))),
             @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "404", description = "Статья не найдена",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class)))
     })
-    @PutMapping("/{id}")
-    public ResponseEntity<ArticleResponseDto> putArticle(
+    @PatchMapping("/{id}")
+    public ResponseEntity<ArticleResponseDto> updateArticle(
             @Parameter(description = "ID статьи", example = "1") @PathVariable Long id,
-            @Valid @RequestBody ArticleRequestDto dto) {
-        log.info("PUT /api/v1/articles/{}", id);
-        UpsertResult<ArticleResponseDto> result = articleService.putArticle(id, dto);
-        HttpStatus status = result.isCreated() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(status).body(result.getData());
+            @Valid @RequestBody ArticleUpdateRequestDto dto) {
+        log.info("PATCH /api/v1/articles/{}", id);
+        return ResponseEntity.ok(articleService.updateArticle(id, dto));
     }
 
     @Operation(summary = "Удаление статьи")

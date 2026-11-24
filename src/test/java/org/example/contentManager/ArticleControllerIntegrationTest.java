@@ -2,14 +2,15 @@ package org.example.contentManager;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.contentManager.dto.ArticleRequestDto;
+import org.example.contentManager.dto.ArticleUpdateRequestDto;
 import org.example.contentManager.entity.Article;
 import org.example.contentManager.repository.ArticleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -20,8 +21,8 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -106,7 +107,7 @@ class ArticleControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("PUT /api/v1/articles/{id} - Успешное обновление статьи (200)")
+    @DisplayName("PATCH /api/v1/articles/{id} - Успешное частичное обновление статьи (200)")
     void updateArticle_withValidData_returnsUpdated() throws Exception {
         Article saved = articleRepository.save(Article.builder()
                 .title("Старый заголовок")
@@ -115,21 +116,40 @@ class ArticleControllerIntegrationTest {
                 .publishedAt(Instant.now())
                 .build());
 
-        ArticleRequestDto updateDto = ArticleRequestDto.builder()
+        ArticleUpdateRequestDto updateDto = ArticleUpdateRequestDto.builder()
                 .title("Новый заголовок")
-                .content("Новый контент")
-                .author("Новый автор")
-                .build();
+                .build(); // Частичное обновление: только заголовок
 
-        mockMvc.perform(put("/api/v1/articles/" + saved.getId())
+        mockMvc.perform(patch("/api/v1/articles/" + saved.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateDto)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title", is("Новый заголовок")))
-                .andExpect(jsonPath("$.author", is("Новый автор")));
+                .andExpect(jsonPath("$.content", is("Старый контент")))
+                .andExpect(jsonPath("$.author", is("Старый автор")));
 
         Article updated = articleRepository.findById(saved.getId()).orElseThrow();
         assertThat(updated.getTitle()).isEqualTo("Новый заголовок");
+        assertThat(updated.getContent()).isEqualTo("Старый контент");
+    }
+
+    @Test
+    @DisplayName("PATCH /api/v1/articles/{id} - 404 Not Found если ресурс отсутствует")
+    void updateArticle_whenNotExists_returnsNotFound() throws Exception {
+        ArticleUpdateRequestDto updateDto = ArticleUpdateRequestDto.builder()
+                .title("Новая статья через PATCH")
+                .content("Контент")
+                .author("Тестер")
+                .build();
+
+        mockMvc.perform(patch("/api/v1/articles/8888")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateDto)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status", is(404)))
+                .andExpect(jsonPath("$.message", is("Статья с id 8888 не найдена")));
+
+        assertThat(articleRepository.existsById(8888L)).isFalse();
     }
 
     @Test
@@ -146,25 +166,6 @@ class ArticleControllerIntegrationTest {
                 .andExpect(status().isNoContent());
 
         assertThat(articleRepository.existsById(saved.getId())).isFalse();
-    }
-
-    @Test
-    @DisplayName("PUT /api/v1/articles/{id} - Создание статьи при отсутствии ресурса (201, upsert)")
-    void putArticle_whenNotExists_createsAndReturns201() throws Exception {
-        ArticleRequestDto newDto = ArticleRequestDto.builder()
-                .title("Новая статья через PUT")
-                .content("Контент созданный через PUT запрос")
-                .author("Тестер")
-                .build();
-
-        mockMvc.perform(put("/api/v1/articles/8888")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(newDto)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id", is(8888)))
-                .andExpect(jsonPath("$.title", is("Новая статья через PUT")));
-
-        assertThat(articleRepository.existsById(8888L)).isTrue();
     }
 
     @Test

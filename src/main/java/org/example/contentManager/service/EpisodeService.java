@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.EpisodeRequestDto;
 import org.example.contentManager.dto.EpisodeResponseDto;
-import org.example.contentManager.dto.UpsertResult;
+import org.example.contentManager.dto.EpisodeUpdateRequestDto;
 import org.example.contentManager.entity.Episode;
 import org.example.contentManager.entity.Podcast;
 import org.example.contentManager.exception.ResourceNotFoundException;
@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -74,42 +73,39 @@ public class EpisodeService {
 
     @Transactional
     @CacheEvict(value = {"episodes", "podcasts"}, allEntries = true)
-    public UpsertResult<EpisodeResponseDto> putEpisode(Long episodeId, EpisodeRequestDto dto) {
-        Optional<Episode> existingOpt = episodeRepository.findById(episodeId);
+    public EpisodeResponseDto updateEpisode(Long episodeId, EpisodeUpdateRequestDto dto) {
+        Episode episode = episodeRepository.findById(episodeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Эпизод с id " + episodeId + " не найден"));
 
-        if (existingOpt.isPresent()) {
-            Episode episode = existingOpt.get();
+        if (dto.getEpisodeNumber() != null) {
             episode.setEpisodeNumber(dto.getEpisodeNumber());
-            episode.setTitle(dto.getTitle().trim());
-            episode.setAudioUrl(dto.getAudioUrl().trim());
-            episode.setDurationSeconds(dto.getDurationSeconds());
-
-            if (dto.getPodcastId() != null && !dto.getPodcastId().equals(episode.getPodcast().getId())) {
-                Podcast newPodcast = podcastRepository.findById(dto.getPodcastId())
-                        .orElseThrow(() -> new ResourceNotFoundException("Подкаст с id " + dto.getPodcastId() + " не найден"));
-                episode.getPodcast().removeEpisode(episode);
-                newPodcast.addEpisode(episode);
-            }
-
-            Episode updated = episodeRepository.save(episode);
-            return new UpsertResult<>(mapToResponse(updated), false);
-        } else {
-            Long targetPodcastId = dto.getPodcastId();
-            if (targetPodcastId == null) {
-                targetPodcastId = podcastRepository.findAll().stream()
-                        .findFirst()
-                        .map(Podcast::getId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Для создания эпизода необходим хотя бы один подкаст в БД"));
-            } else if (!podcastRepository.existsById(targetPodcastId)) {
-                throw new ResourceNotFoundException("Подкаст с id " + targetPodcastId + " не найден");
-            }
-
-            episodeRepository.upsertWithId(episodeId, targetPodcastId, dto.getEpisodeNumber(),
-                    dto.getTitle().trim(), dto.getAudioUrl().trim(), dto.getDurationSeconds());
-            Episode created = episodeRepository.findById(episodeId)
-                    .orElseThrow(() -> new IllegalStateException("Не удалось получить созданный эпизод id=" + episodeId));
-            return new UpsertResult<>(mapToResponse(created), true);
         }
+        if (dto.getTitle() != null) {
+            if (dto.getTitle().trim().isEmpty()) {
+                throw new IllegalArgumentException("Заголовок эпизода не должен быть пустым");
+            }
+            episode.setTitle(dto.getTitle().trim());
+        }
+        if (dto.getAudioUrl() != null) {
+            if (dto.getAudioUrl().trim().isEmpty()) {
+                throw new IllegalArgumentException("URL аудиофайла не должен быть пустым");
+            }
+            episode.setAudioUrl(dto.getAudioUrl().trim());
+        }
+        if (dto.getDurationSeconds() != null) {
+            episode.setDurationSeconds(dto.getDurationSeconds());
+        }
+
+        if (dto.getPodcastId() != null && (episode.getPodcast() == null || !dto.getPodcastId().equals(episode.getPodcast().getId()))) {
+            Podcast newPodcast = podcastRepository.findById(dto.getPodcastId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Подкаст с id " + dto.getPodcastId() + " не найден"));
+            if (episode.getPodcast() != null) {
+                episode.getPodcast().removeEpisode(episode);
+            }
+            newPodcast.addEpisode(episode);
+        }
+
+        return mapToResponse(episodeRepository.save(episode));
     }
 
     @Transactional

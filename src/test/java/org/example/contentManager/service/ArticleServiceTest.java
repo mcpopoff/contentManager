@@ -2,7 +2,7 @@ package org.example.contentManager.service;
 
 import org.example.contentManager.dto.ArticleRequestDto;
 import org.example.contentManager.dto.ArticleResponseDto;
-import org.example.contentManager.dto.UpsertResult;
+import org.example.contentManager.dto.ArticleUpdateRequestDto;
 import org.example.contentManager.entity.Article;
 import org.example.contentManager.exception.ResourceNotFoundException;
 import org.example.contentManager.repository.ArticleRepository;
@@ -23,8 +23,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -117,47 +115,38 @@ class ArticleServiceTest {
     }
 
     @Test
-    @DisplayName("PUT статьи: успешное обновление существующей статьи (isCreated = false)")
-    void putArticle_whenFound_updatesAndReturnsDto() {
-        ArticleRequestDto updateDto = ArticleRequestDto.builder()
+    @DisplayName("PATCH статьи: успешное обновление существующей статьи")
+    void updateArticle_whenFound_updatesAndReturnsDto() {
+        ArticleUpdateRequestDto updateDto = ArticleUpdateRequestDto.builder()
                 .title("Обновленный заголовок")
-                .content("Обновленный текст")
                 .author("Новый автор")
                 .build();
 
         when(articleRepository.findById(1L)).thenReturn(Optional.of(article));
         when(articleRepository.save(any(Article.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        UpsertResult<ArticleResponseDto> result = articleService.putArticle(1L, updateDto);
+        ArticleResponseDto result = articleService.updateArticle(1L, updateDto);
 
-        assertThat(result.isCreated()).isFalse();
-        assertThat(result.getData().getTitle()).isEqualTo("Обновленный заголовок");
-        assertThat(result.getData().getContent()).isEqualTo("Обновленный текст");
-        assertThat(result.getData().getAuthor()).isEqualTo("Новый автор");
+        assertThat(result.getTitle()).isEqualTo("Обновленный заголовок");
+        assertThat(result.getContent()).isEqualTo("Содержимое статьи"); // Не менялось
+        assertThat(result.getAuthor()).isEqualTo("Новый автор");
         verify(articleRepository).save(article);
     }
 
     @Test
-    @DisplayName("PUT статьи: создание статьи при отсутствии (isCreated = true, upsert)")
-    void putArticle_whenNotFound_createsAndReturnsDto() {
-        Article createdArticle = Article.builder()
-                .id(999L)
-                .title(requestDto.getTitle())
-                .content(requestDto.getContent())
-                .author(requestDto.getAuthor())
-                .publishedAt(Instant.now())
+    @DisplayName("PATCH статьи: выброс 404 если статья не найдена")
+    void updateArticle_whenNotFound_throwsException() {
+        ArticleUpdateRequestDto updateDto = ArticleUpdateRequestDto.builder()
+                .title("Заголовок")
                 .build();
 
-        when(articleRepository.findById(999L))
-                .thenReturn(Optional.empty())
-                .thenReturn(Optional.of(createdArticle));
+        when(articleRepository.findById(999L)).thenReturn(Optional.empty());
 
-        UpsertResult<ArticleResponseDto> result = articleService.putArticle(999L, requestDto);
+        assertThatThrownBy(() -> articleService.updateArticle(999L, updateDto))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Статья с id 999 не найдена");
 
-        assertThat(result.isCreated()).isTrue();
-        assertThat(result.getData().getId()).isEqualTo(999L);
-        assertThat(result.getData().getTitle()).isEqualTo(requestDto.getTitle());
-        verify(articleRepository).upsertWithId(eq(999L), anyString(), anyString(), anyString(), any());
+        verify(articleRepository, never()).save(any());
     }
 
     @Test

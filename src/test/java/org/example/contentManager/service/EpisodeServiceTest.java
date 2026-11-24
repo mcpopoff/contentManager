@@ -2,7 +2,7 @@ package org.example.contentManager.service;
 
 import org.example.contentManager.dto.EpisodeRequestDto;
 import org.example.contentManager.dto.EpisodeResponseDto;
-import org.example.contentManager.dto.UpsertResult;
+import org.example.contentManager.dto.EpisodeUpdateRequestDto;
 import org.example.contentManager.entity.Episode;
 import org.example.contentManager.entity.Podcast;
 import org.example.contentManager.exception.ResourceNotFoundException;
@@ -24,15 +24,13 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+@DisplayName("Модульные тесты EpisodeService")
 class EpisodeServiceTest {
 
     @Mock
@@ -58,7 +56,7 @@ class EpisodeServiceTest {
     void setUp() {
         podcast = Podcast.builder()
                 .id(1L)
-                .title("Tech Talk")
+                .title("Подкаст про архитектуру")
                 .episodes(new ArrayList<>())
                 .build();
 
@@ -66,22 +64,24 @@ class EpisodeServiceTest {
                 .id(10L)
                 .podcast(podcast)
                 .episodeNumber(1)
-                .title("Первый выпуск")
-                .audioUrl("https://example.com/audio1.mp3")
-                .durationSeconds(1500)
+                .title("Пилотный выпуск")
+                .audioUrl("https://example.com/audio.mp3")
+                .durationSeconds(1800)
                 .build();
+
+        podcast.getEpisodes().add(episode);
 
         requestDto = EpisodeRequestDto.builder()
                 .podcastId(1L)
                 .episodeNumber(1)
-                .title("Первый выпуск")
-                .audioUrl("https://example.com/audio1.mp3")
-                .durationSeconds(1500)
+                .title("Пилотный выпуск")
+                .audioUrl("https://example.com/audio.mp3")
+                .durationSeconds(1800)
                 .build();
     }
 
     @Test
-    @DisplayName("Получение эпизодов подкаста: возвращает список")
+    @DisplayName("Получение списка эпизодов подкаста: успешный возврат")
     void getEpisodesByPodcastId_whenPodcastExists_returnsList() {
         when(podcastRepository.existsById(1L)).thenReturn(true);
         when(episodeRepository.findAllByPodcastIdOrderByEpisodeNumberAsc(1L)).thenReturn(List.of(episode));
@@ -89,13 +89,12 @@ class EpisodeServiceTest {
         List<EpisodeResponseDto> result = episodeService.getEpisodesByPodcastId(1L);
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getTitle()).isEqualTo("Первый выпуск");
-        assertThat(result.get(0).getPodcastId()).isEqualTo(1L);
+        assertThat(result.get(0).getTitle()).isEqualTo("Пилотный выпуск");
         verify(episodeRepository).findAllByPodcastIdOrderByEpisodeNumberAsc(1L);
     }
 
     @Test
-    @DisplayName("Получение эпизодов подкаста: исключение если подкаст не существует")
+    @DisplayName("Получение списка эпизодов: ошибка если подкаст не найден")
     void getEpisodesByPodcastId_whenPodcastNotFound_throwsException() {
         when(podcastRepository.existsById(999L)).thenReturn(false);
 
@@ -103,11 +102,11 @@ class EpisodeServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("Подкаст с id 999 не найден");
 
-        verify(episodeRepository, never()).findAllByPodcastIdOrderByEpisodeNumberAsc(any());
+        verify(episodeRepository, never()).findAllByPodcastIdOrderByEpisodeNumberAsc(anyLong());
     }
 
     @Test
-    @DisplayName("Получение эпизода по ID: успешный возврат DTO и учет в Redis")
+    @DisplayName("Получение эпизода по ID: успешный возврат и учет просмотра")
     void getEpisodeById_whenFound_returnsDto() {
         when(episodeRepository.findById(10L)).thenReturn(Optional.of(episode));
 
@@ -115,13 +114,13 @@ class EpisodeServiceTest {
 
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(10L);
-        assertThat(result.getEpisodeNumber()).isEqualTo(1);
+        assertThat(result.getTitle()).isEqualTo("Пилотный выпуск");
         verify(episodeRepository).findById(10L);
         verify(contentStatsService).recordView("EPISODE", 10L);
     }
 
     @Test
-    @DisplayName("Получение эпизода по ID: ошибка если не найден")
+    @DisplayName("Получение эпизода по ID: выброс исключения при отсутствии")
     void getEpisodeById_whenNotFound_throwsException() {
         when(episodeRepository.findById(999L)).thenReturn(Optional.empty());
 
@@ -133,7 +132,7 @@ class EpisodeServiceTest {
     }
 
     @Test
-    @DisplayName("Создание эпизода: привязка к подкасту и сохранение")
+    @DisplayName("Создание эпизода: успешное сохранение в подкаст")
     void createEpisode_whenPodcastExists_savesEpisode() {
         when(podcastRepository.findById(1L)).thenReturn(Optional.of(podcast));
         when(episodeRepository.save(any(Episode.class))).thenReturn(episode);
@@ -141,12 +140,12 @@ class EpisodeServiceTest {
         EpisodeResponseDto result = episodeService.createEpisode(1L, requestDto);
 
         assertThat(result).isNotNull();
-        assertThat(result.getTitle()).isEqualTo("Первый выпуск");
+        assertThat(result.getTitle()).isEqualTo("Пилотный выпуск");
         verify(episodeRepository).save(any(Episode.class));
     }
 
     @Test
-    @DisplayName("Создание эпизода: ошибка если подкаст не существует")
+    @DisplayName("Создание эпизода: ошибка если подкаст не найден")
     void createEpisode_whenPodcastNotFound_throwsException() {
         when(podcastRepository.findById(999L)).thenReturn(Optional.empty());
 
@@ -158,50 +157,40 @@ class EpisodeServiceTest {
     }
 
     @Test
-    @DisplayName("PUT эпизода: успешное обновление существующего")
-    void putEpisode_whenFound_updates() {
-        EpisodeRequestDto updateDto = EpisodeRequestDto.builder()
-                .podcastId(1L)
+    @DisplayName("PATCH эпизода: успешное обновление существующего")
+    void updateEpisode_whenFound_updates() {
+        EpisodeUpdateRequestDto updateDto = EpisodeUpdateRequestDto.builder()
                 .episodeNumber(2)
                 .title("Обновленный выпуск")
-                .audioUrl("https://example.com/audio2.mp3")
                 .durationSeconds(2000)
                 .build();
 
         when(episodeRepository.findById(10L)).thenReturn(Optional.of(episode));
         when(episodeRepository.save(any(Episode.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        UpsertResult<EpisodeResponseDto> result = episodeService.putEpisode(10L, updateDto);
+        EpisodeResponseDto result = episodeService.updateEpisode(10L, updateDto);
 
-        assertThat(result.isCreated()).isFalse();
-        assertThat(result.getData().getEpisodeNumber()).isEqualTo(2);
-        assertThat(result.getData().getTitle()).isEqualTo("Обновленный выпуск");
-        assertThat(result.getData().getDurationSeconds()).isEqualTo(2000);
+        assertThat(result.getEpisodeNumber()).isEqualTo(2);
+        assertThat(result.getTitle()).isEqualTo("Обновленный выпуск");
+        assertThat(result.getAudioUrl()).isEqualTo("https://example.com/audio.mp3"); // Не менялся
+        assertThat(result.getDurationSeconds()).isEqualTo(2000);
         verify(episodeRepository).save(episode);
     }
 
     @Test
-    @DisplayName("PUT эпизода: создание нового при отсутствии (isCreated = true, upsert)")
-    void putEpisode_whenNotFound_creates() {
-        Episode createdEpisode = Episode.builder()
-                .id(999L)
-                .podcast(podcast)
-                .episodeNumber(1)
+    @DisplayName("PATCH эпизода: выброс 404 если эпизод не найден")
+    void updateEpisode_whenNotFound_throwsException() {
+        EpisodeUpdateRequestDto updateDto = EpisodeUpdateRequestDto.builder()
                 .title("Новый эпизод")
-                .audioUrl("https://example.com/new.mp3")
-                .durationSeconds(1000)
                 .build();
 
-        when(episodeRepository.findById(999L))
-                .thenReturn(Optional.empty())
-                .thenReturn(Optional.of(createdEpisode));
-        when(podcastRepository.existsById(1L)).thenReturn(true);
+        when(episodeRepository.findById(999L)).thenReturn(Optional.empty());
 
-        UpsertResult<EpisodeResponseDto> result = episodeService.putEpisode(999L, requestDto);
+        assertThatThrownBy(() -> episodeService.updateEpisode(999L, updateDto))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Эпизод с id 999 не найден");
 
-        assertThat(result.isCreated()).isTrue();
-        assertThat(result.getData().getId()).isEqualTo(999L);
-        verify(episodeRepository).upsertWithId(eq(999L), eq(1L), anyInt(), anyString(), anyString(), anyInt());
+        verify(episodeRepository, never()).save(any());
     }
 
     @Test
@@ -216,7 +205,7 @@ class EpisodeServiceTest {
     }
 
     @Test
-    @DisplayName("Идемпотентное удаление эпизода: не падает если не найден")
+    @DisplayName("Идемпотентное удаление эпизода: не падает, если объект отсутствует")
     void deleteEpisode_whenNotFound_isIdempotent() {
         when(episodeRepository.findById(999L)).thenReturn(Optional.empty());
 

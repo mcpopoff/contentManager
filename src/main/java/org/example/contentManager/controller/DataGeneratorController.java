@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @RestController
-@RequestMapping({"/api/v1/data-generator", "/api/v1/staging/data"})
+@RequestMapping("/api/v1/data-generator")
 @RequiredArgsConstructor
 @Profile("staging")
 @Tag(name = "Генерация данных", description = "Api-методы для управления тестовыми данными")
@@ -37,9 +37,9 @@ public class DataGeneratorController {
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class)))
     })
-    @PostMapping("/seed")
+    @PostMapping
     public ResponseEntity<DataGeneratorSummaryDto> seedData() {
-        log.info("POST /api/v1/data-generator/seed");
+        log.info("POST /api/v1/data-generator");
         return ResponseEntity.ok(dataGeneratorService.seedData());
     }
 
@@ -52,24 +52,9 @@ public class DataGeneratorController {
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDto.class)))
     })
-    @PostMapping("/clear")
-    public ResponseEntity<DataGeneratorSummaryDto> clearDataPost() {
-        log.info("POST /api/v1/data-generator/clear");
-        return ResponseEntity.ok(dataGeneratorService.clearData());
-    }
-
-    @Operation(summary = "Полная очистка БД (DELETE метод)")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Успех",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = DataGeneratorSummaryDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
-    })
-    @DeleteMapping("/clear")
+    @DeleteMapping
     public ResponseEntity<DataGeneratorSummaryDto> clearDataDelete() {
-        log.info("DELETE /api/v1/data-generator/clear");
+        log.info("DELETE /api/v1/data-generator");
         return ResponseEntity.ok(dataGeneratorService.clearData());
     }
 }

@@ -2,9 +2,9 @@ package org.example.contentManager.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.contentManager.dto.UpsertResult;
 import org.example.contentManager.dto.VideoRequestDto;
 import org.example.contentManager.dto.VideoResponseDto;
+import org.example.contentManager.dto.VideoUpdateRequestDto;
 import org.example.contentManager.entity.Video;
 import org.example.contentManager.exception.ResourceNotFoundException;
 import org.example.contentManager.repository.CommentRepository;
@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -60,22 +59,27 @@ public class VideoService {
 
     @Transactional
     @CacheEvict(value = "videos", key = "#id")
-    public UpsertResult<VideoResponseDto> putVideo(Long id, VideoRequestDto dto) {
-        Optional<Video> existingOpt = videoRepository.findById(id);
+    public VideoResponseDto updateVideo(Long id, VideoUpdateRequestDto dto) {
+        Video video = videoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Видео с id " + id + " не найдено"));
 
-        if (existingOpt.isPresent()) {
-            Video video = existingOpt.get();
+        if (dto.getTitle() != null) {
+            if (dto.getTitle().trim().isEmpty()) {
+                throw new IllegalArgumentException("Заголовок видео не должен быть пустым");
+            }
             video.setTitle(dto.getTitle().trim());
-            video.setUrl(dto.getUrl().trim());
-            video.setDurationSeconds(dto.getDurationSeconds());
-            Video updated = videoRepository.save(video);
-            return new UpsertResult<>(mapToResponse(updated), false);
-        } else {
-            videoRepository.upsertWithId(id, dto.getTitle().trim(), dto.getUrl().trim(), dto.getDurationSeconds());
-            Video created = videoRepository.findById(id)
-                    .orElseThrow(() -> new IllegalStateException("Не удалось получить созданное видео id=" + id));
-            return new UpsertResult<>(mapToResponse(created), true);
         }
+        if (dto.getUrl() != null) {
+            if (dto.getUrl().trim().isEmpty()) {
+                throw new IllegalArgumentException("URL видео не должен быть пустым");
+            }
+            video.setUrl(dto.getUrl().trim());
+        }
+        if (dto.getDurationSeconds() != null) {
+            video.setDurationSeconds(dto.getDurationSeconds());
+        }
+
+        return mapToResponse(videoRepository.save(video));
     }
 
     @Transactional
