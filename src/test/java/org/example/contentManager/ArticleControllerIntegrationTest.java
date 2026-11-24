@@ -131,6 +131,8 @@ class ArticleControllerIntegrationTest {
         Article updated = articleRepository.findById(saved.getId()).orElseThrow();
         assertThat(updated.getTitle()).isEqualTo("Новый заголовок");
         assertThat(updated.getContent()).isEqualTo("Старый контент");
+        assertThat(updated.getPublishedAt().truncatedTo(java.time.temporal.ChronoUnit.MILLIS))
+                .isEqualTo(saved.getPublishedAt().truncatedTo(java.time.temporal.ChronoUnit.MILLIS));
     }
 
     @Test

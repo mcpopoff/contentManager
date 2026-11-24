@@ -130,6 +130,7 @@ class ArticleServiceTest {
         assertThat(result.getTitle()).isEqualTo("Обновленный заголовок");
         assertThat(result.getContent()).isEqualTo("Содержимое статьи"); // Не менялось
         assertThat(result.getAuthor()).isEqualTo("Новый автор");
+        assertThat(result.getPublishedAt()).isEqualTo(article.getPublishedAt()); // Дата публикации не меняется при PATCH
         verify(articleRepository).save(article);
     }
 

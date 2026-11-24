@@ -72,7 +72,6 @@ public class EpisodeService {
     }
 
     @Transactional
-    @CacheEvict(value = {"episodes", "podcasts"}, allEntries = true)
     public EpisodeResponseDto updateEpisode(Long episodeId, EpisodeUpdateRequestDto dto) {
         Episode episode = episodeRepository.findById(episodeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Эпизод с id " + episodeId + " не найден"));

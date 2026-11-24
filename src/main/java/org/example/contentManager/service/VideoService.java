@@ -58,7 +58,6 @@ public class VideoService {
     }
 
     @Transactional
-    @CacheEvict(value = "videos", key = "#id")
     public VideoResponseDto updateVideo(Long id, VideoUpdateRequestDto dto) {
         Video video = videoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Видео с id " + id + " не найдено"));

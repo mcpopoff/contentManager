@@ -59,7 +59,6 @@ public class ArticleService {
     }
 
     @Transactional
-    @CacheEvict(value = "articles", key = "#id")
     public ArticleResponseDto updateArticle(Long id, ArticleUpdateRequestDto dto) {
         Article article = articleRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Статья с id " + id + " не найдена"));
@@ -82,7 +81,6 @@ public class ArticleService {
             }
             article.setAuthor(dto.getAuthor().trim());
         }
-        article.setPublishedAt(Instant.now());
 
         return mapToResponse(articleRepository.save(article));
     }

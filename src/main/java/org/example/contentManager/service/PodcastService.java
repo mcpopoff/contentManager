@@ -60,7 +60,6 @@ public class PodcastService {
     }
 
     @Transactional
-    @CacheEvict(value = "podcasts", key = "#id")
     public PodcastResponseDto updatePodcast(Long id, PodcastUpdateRequestDto dto) {
         Podcast podcast = podcastRepository.findWithEpisodesById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Подкаст с id " + id + " не найден"));
