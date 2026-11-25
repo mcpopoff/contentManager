@@ -124,6 +124,26 @@ public class CommentController {
         return ResponseEntity.ok(commentService.getCommentById(id));
     }
 
+    @Operation(summary = "Получить комментарий по идентификатору с вложенными ответами")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Комментарий найден",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = CommentResponseDto.class))),
+            @ApiResponse(responseCode = "404", description = "Комментарий не найден",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDto.class)))
+    })
+    @GetMapping("/{id}/tree")
+    public ResponseEntity<CommentResponseDto> getCommentWithReplies(
+            @Parameter(description = "ID комментария в MongoDB", example = "6644f123abc456def7890123")
+            @PathVariable String id) {
+        log.info("GET /api/v1/comments/{}/tree", id);
+        return ResponseEntity.ok(commentService.getCommentWithReplies(id));
+    }
+
     @Operation(summary = "Удаление комментария")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Комментарий удален (или уже отсутствовал)"),

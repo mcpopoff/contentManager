@@ -84,6 +84,20 @@ class PodcastAndEpisodeIntegrationTest {
                 .andExpect(jsonPath("$.id", is(podcastId.intValue())))
                 .andExpect(jsonPath("$.episodes", hasSize(1)))
                 .andExpect(jsonPath("$.episodes[0].title", is("Паттерны проектирования")));
+
+        // 4. Запрашиваем список и конкретный подкаст без эпизодов
+        mockMvc.perform(get("/api/v1/podcasts/short"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id", is(podcastId.intValue())))
+                .andExpect(jsonPath("$[0].title", is("Архитектура в деталях")))
+                .andExpect(jsonPath("$[0].episodes").doesNotExist());
+
+        mockMvc.perform(get("/api/v1/podcasts/" + podcastId + "/short"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id", is(podcastId.intValue())))
+                .andExpect(jsonPath("$.title", is("Архитектура в деталях")))
+                .andExpect(jsonPath("$.episodes").doesNotExist());
     }
 
     @Test

@@ -88,6 +88,19 @@ class CommentControllerIntegrationTest {
                 .andExpect(jsonPath("$[0].replies", hasSize(1)))
                 .andExpect(jsonPath("$[0].replies[0].author", is("Мария")));
 
+        // 3.1 Получаем сам комментарий без ответов
+        mockMvc.perform(get("/api/v1/comments/" + commentId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id", is(commentId)))
+                .andExpect(jsonPath("$.replies", hasSize(0)));
+
+        // 3.2 Получаем конкретный комментарий с вложенными ответами
+        mockMvc.perform(get("/api/v1/comments/" + commentId + "/tree"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id", is(commentId)))
+                .andExpect(jsonPath("$.replies", hasSize(1)))
+                .andExpect(jsonPath("$.replies[0].author", is("Мария")));
+
         // 4. Удаляем комментарий
         mockMvc.perform(delete("/api/v1/comments/" + commentId))
                 .andExpect(status().isNoContent());

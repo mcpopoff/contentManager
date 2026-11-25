@@ -16,6 +16,7 @@ import org.example.contentManager.dto.EpisodeResponseDto;
 import org.example.contentManager.dto.ErrorResponseDto;
 import org.example.contentManager.dto.PodcastRequestDto;
 import org.example.contentManager.dto.PodcastResponseDto;
+import org.example.contentManager.dto.PodcastShortResponseDto;
 import org.example.contentManager.dto.PodcastUpdateRequestDto;
 import org.example.contentManager.service.EpisodeService;
 import org.example.contentManager.service.PodcastService;
@@ -57,6 +58,21 @@ public class PodcastController {
         return ResponseEntity.ok(podcastService.getAllPodcasts());
     }
 
+    @Operation(summary = "Получить список всех подкастов без эпизодов")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Успех",
+                    content = @Content(mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = PodcastShortResponseDto.class)))),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDto.class)))
+    })
+    @GetMapping("/short")
+    public ResponseEntity<List<PodcastShortResponseDto>> getAllPodcastsWithoutEpisodes() {
+        log.info("GET /api/v1/podcasts/short");
+        return ResponseEntity.ok(podcastService.getAllPodcastsWithoutEpisodes());
+    }
+
     @Operation(summary = "Получить подкаст по идентификатору")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Подкаст найден",
@@ -74,6 +90,25 @@ public class PodcastController {
             @Parameter(description = "ID подкаста", example = "1") @PathVariable Long id) {
         log.info("GET /api/v1/podcasts/{}", id);
         return ResponseEntity.ok(podcastService.getPodcastById(id));
+    }
+
+    @Operation(summary = "Получить подкаст по идентификатору без эпизодов")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Подкаст найден",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = PodcastShortResponseDto.class))),
+            @ApiResponse(responseCode = "404", description = "Подкаст не найден",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDto.class)))
+    })
+    @GetMapping("/{id}/short")
+    public ResponseEntity<PodcastShortResponseDto> getPodcastWithoutEpisodesById(
+            @Parameter(description = "ID подкаста", example = "1") @PathVariable Long id) {
+        log.info("GET /api/v1/podcasts/{}/short", id);
+        return ResponseEntity.ok(podcastService.getPodcastWithoutEpisodesById(id));
     }
 
     @Operation(summary = "Добавить подкаст")

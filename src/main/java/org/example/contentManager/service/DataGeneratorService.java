@@ -42,15 +42,15 @@ public class DataGeneratorService {
 
     @Transactional
     public DataGeneratorSummaryDto seedData() {
-        log.info("Начало генерации тестовых данных для профиля staging...");
+        log.info("старт генерации тестовых данных...");
 
         // 1. Генерация 10 статей
         List<Article> articles = new ArrayList<>();
         for (int i = 1; i <= 10; i++) {
             articles.add(Article.builder()
-                    .title("Статья #" + i + ": Современная разработка на Spring Boot")
-                    .content("Подробный материал выпуска #" + i + " о микросервисах, базах данных и контейнеризации.")
-                    .author("Автор " + (char) ('А' + (i % 5)))
+                    .title("статья #" + i)
+                    .content("содержание #" + i)
+                    .author("автор " + i)
                     .publishedAt(Instant.now().minus(i * 3L, ChronoUnit.DAYS))
                     .build());
         }
@@ -60,8 +60,8 @@ public class DataGeneratorService {
         List<Video> videos = new ArrayList<>();
         for (int i = 1; i <= 10; i++) {
             videos.add(Video.builder()
-                    .title("Видео #" + i + ": Обзор архитектурных паттернов")
-                    .url("https://media.portal.example.com/videos/v" + i + ".mp4")
+                    .title("видео #" + i)
+                    .url("https://example.com/videos/v" + i + ".mp4")
                     .durationSeconds(600 + i * 180)
                     .build());
         }
@@ -72,7 +72,7 @@ public class DataGeneratorService {
         int totalEpisodes = 0;
         for (int i = 1; i <= 10; i++) {
             Podcast podcast = Podcast.builder()
-                    .title("Подкаст #" + i + ": Инженерные истории")
+                    .title("подкаст #" + i)
                     .build();
 
             int episodesCount = 2 + random.nextInt(6);
@@ -80,8 +80,8 @@ public class DataGeneratorService {
                 Episode episode = Episode.builder()
                         .podcast(podcast)
                         .episodeNumber(ep)
-                        .title("Выпуск " + ep + " подкаста #" + i + ": Тренды IT")
-                        .audioUrl("https://media.portal.example.com/podcasts/p" + i + "/ep" + ep + ".mp3")
+                        .title("эпизод " + ep + " подкаста #" + i + ": Тренды IT")
+                        .audioUrl("https://example.com/podcasts/p" + i + "/ep" + ep + ".mp3")
                         .durationSeconds(1200 + ep * 150)
                         .build();
                 podcast.addEpisode(episode);
@@ -97,8 +97,8 @@ public class DataGeneratorService {
             Comment rootComment = Comment.builder()
                     .contentId(article.getId())
                     .contentType("ARTICLE")
-                    .author("Читатель_" + article.getId())
-                    .text("Очень полезная статья, спасибо автору!")
+                    .author("комментатор_" + article.getId())
+                    .text("текст комментария")
                     .createdAt(Instant.now().minus(2, ChronoUnit.HOURS))
                     .metadata(Map.of("rating", 5, "device", "web", "pinned", false))
                     .build();
@@ -108,8 +108,8 @@ public class DataGeneratorService {
             Comment reply = Comment.builder()
                     .contentId(article.getId())
                     .contentType("ARTICLE")
-                    .author("Модератор")
-                    .text("Спасибо за отзыв! Рады стараться.")
+                    .author("комментатор_ответа")
+                    .text("текст ответа")
                     .parentCommentId(savedRoot.getId())
                     .createdAt(Instant.now().minus(1, ChronoUnit.HOURS))
                     .metadata(Map.of("badge", "staff", "verified", true))
@@ -124,11 +124,11 @@ public class DataGeneratorService {
             }
         }
 
-        log.info("Генерация данных завершена: 10 статей, 10 видео, 10 подкастов (всего {} эпизодов), {} комментариев",
+        log.info("генерация данных завершена: 10 статей, 10 видео, 10 подкастов (всего {} эпизодов), {} комментариев",
                 totalEpisodes, totalComments);
 
         return DataGeneratorSummaryDto.builder()
-                .message("Тестовые данные успешно сгенерированы")
+                .message("тестовые данные успешно сгенерированы")
                 .articlesCount(savedArticles.size())
                 .videosCount(savedVideos.size())
                 .podcastsCount(podcasts.size())

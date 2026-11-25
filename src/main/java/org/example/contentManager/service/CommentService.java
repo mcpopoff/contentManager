@@ -67,22 +67,12 @@ public class CommentService {
             return List.of();
         }
 
-        Map<String, CommentResponseDto> dtoMap = new LinkedHashMap<>();
-        for (Comment doc : all) {
-            dtoMap.put(doc.getId(), mapToDto(doc));
-        }
+        Map<String, CommentResponseDto> dtoMap = buildDtoMapWithReplies(all);
 
         List<CommentResponseDto> rootComments = new ArrayList<>();
         for (CommentResponseDto dto : dtoMap.values()) {
-            if (dto.getParentCommentId() == null) {
+            if (dto.getParentCommentId() == null || !dtoMap.containsKey(dto.getParentCommentId())) {
                 rootComments.add(dto);
-            } else {
-                CommentResponseDto parent = dtoMap.get(dto.getParentCommentId());
-                if (parent != null) {
-                    parent.getReplies().add(dto);
-                } else {
-                    rootComments.add(dto);
-                }
             }
         }
 
@@ -93,6 +83,37 @@ public class CommentService {
         return commentRepository.findById(id)
                 .map(this::mapToDto)
                 .orElseThrow(() -> new ResourceNotFoundException("Комментарий с id " + id + " не найден"));
+    }
+
+    public CommentResponseDto getCommentWithReplies(String id) {
+        log.info("Запрос комментария с ответами для id={}", id);
+        Comment target = commentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Комментарий с id " + id + " не найден"));
+
+        List<Comment> all = commentRepository.findAllByContentIdOrderByCreatedAtAsc(target.getContentId());
+        if (all.isEmpty()) {
+            return mapToDto(target);
+        }
+
+        Map<String, CommentResponseDto> dtoMap = buildDtoMapWithReplies(all);
+        return dtoMap.getOrDefault(id, mapToDto(target));
+    }
+
+    private Map<String, CommentResponseDto> buildDtoMapWithReplies(List<Comment> all) {
+        Map<String, CommentResponseDto> dtoMap = new LinkedHashMap<>();
+        for (Comment doc : all) {
+            dtoMap.put(doc.getId(), mapToDto(doc));
+        }
+
+        for (CommentResponseDto dto : dtoMap.values()) {
+            if (dto.getParentCommentId() != null) {
+                CommentResponseDto parent = dtoMap.get(dto.getParentCommentId());
+                if (parent != null) {
+                    parent.getReplies().add(dto);
+                }
+            }
+        }
+        return dtoMap;
     }
 
     public void deleteComment(String id) {

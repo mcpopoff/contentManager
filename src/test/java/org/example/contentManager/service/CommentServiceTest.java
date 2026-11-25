@@ -137,6 +137,30 @@ class CommentServiceTest {
     }
 
     @Test
+    @DisplayName("Получение комментария по ID с ответами: возвращает комментарий со всеми вложенными ответами")
+    void getCommentWithReplies_whenFound_returnsCommentWithNestedReplies() {
+        when(commentRepository.findById("c1")).thenReturn(Optional.of(rootComment));
+        when(commentRepository.findAllByContentIdOrderByCreatedAtAsc(1L))
+                .thenReturn(List.of(rootComment, replyComment));
+
+        CommentResponseDto result = commentService.getCommentWithReplies("c1");
+
+        assertThat(result.getId()).isEqualTo("c1");
+        assertThat(result.getReplies()).hasSize(1);
+        assertThat(result.getReplies().get(0).getId()).isEqualTo("c2");
+    }
+
+    @Test
+    @DisplayName("Получение комментария по ID с ответами: ошибка если комментарий не найден")
+    void getCommentWithReplies_whenNotFound_throwsException() {
+        when(commentRepository.findById("unknown")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> commentService.getCommentWithReplies("unknown"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Комментарий с id unknown не найден");
+    }
+
+    @Test
     @DisplayName("Удаление комментария: рекурсивное удаление ответов")
     void deleteComment_deletesRecursively() {
         when(commentRepository.existsById("c1")).thenReturn(true);

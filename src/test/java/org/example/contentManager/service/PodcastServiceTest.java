@@ -2,6 +2,7 @@ package org.example.contentManager.service;
 
 import org.example.contentManager.dto.PodcastRequestDto;
 import org.example.contentManager.dto.PodcastResponseDto;
+import org.example.contentManager.dto.PodcastShortResponseDto;
 import org.example.contentManager.dto.PodcastUpdateRequestDto;
 import org.example.contentManager.entity.Episode;
 import org.example.contentManager.entity.Podcast;
@@ -78,6 +79,45 @@ class PodcastServiceTest {
         assertThat(result.get(0).getTitle()).isEqualTo("IT Разговоры");
         assertThat(result.get(0).getEpisodes()).hasSize(1);
         verify(podcastRepository).findAll();
+    }
+
+    @Test
+    @DisplayName("Получение всех подкастов без эпизодов: возвращает краткий список DTO")
+    void getAllPodcastsWithoutEpisodes_returnsShortList() {
+        when(podcastRepository.findAll()).thenReturn(List.of(podcast));
+
+        List<PodcastShortResponseDto> result = podcastService.getAllPodcastsWithoutEpisodes();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getId()).isEqualTo(1L);
+        assertThat(result.get(0).getTitle()).isEqualTo("IT Разговоры");
+        verify(podcastRepository).findAll();
+    }
+
+    @Test
+    @DisplayName("Получение подкаста по ID без эпизодов: успешный возврат краткого DTO и учет просмотра")
+    void getPodcastWithoutEpisodesById_whenFound_returnsShortDto() {
+        when(podcastRepository.findById(1L)).thenReturn(Optional.of(podcast));
+
+        PodcastShortResponseDto result = podcastService.getPodcastWithoutEpisodesById(1L);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getTitle()).isEqualTo("IT Разговоры");
+        verify(podcastRepository).findById(1L);
+        verify(contentStatsService).recordView("PODCAST", 1L);
+    }
+
+    @Test
+    @DisplayName("Получение подкаста по ID без эпизодов: выброс исключения, если не найден")
+    void getPodcastWithoutEpisodesById_whenNotFound_throwsException() {
+        when(podcastRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> podcastService.getPodcastWithoutEpisodesById(999L))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Подкаст с id 999 не найден");
+
+        verify(podcastRepository).findById(999L);
     }
 
     @Test

@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.EpisodeResponseDto;
 import org.example.contentManager.dto.PodcastRequestDto;
 import org.example.contentManager.dto.PodcastResponseDto;
+import org.example.contentManager.dto.PodcastShortResponseDto;
 import org.example.contentManager.dto.PodcastUpdateRequestDto;
 import org.example.contentManager.entity.Episode;
 import org.example.contentManager.entity.Podcast;
@@ -13,6 +14,7 @@ import org.example.contentManager.repository.CommentRepository;
 import org.example.contentManager.repository.PodcastRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +39,13 @@ public class PodcastService {
     }
 
     @Transactional(readOnly = true)
+    public List<PodcastShortResponseDto> getAllPodcastsWithoutEpisodes() {
+        return podcastRepository.findAll().stream()
+                .map(this::mapToShortResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     @Cacheable(value = "podcasts", key = "#id")
     public PodcastResponseDto getPodcastById(Long id) {
         Podcast podcast = podcastRepository.findWithEpisodesById(id)
@@ -49,6 +58,21 @@ public class PodcastService {
         }
 
         return mapToResponse(podcast);
+    }
+
+    @Transactional(readOnly = true)
+    @Cacheable(value = "podcasts_short", key = "#id")
+    public PodcastShortResponseDto getPodcastWithoutEpisodesById(Long id) {
+        Podcast podcast = podcastRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Подкаст с id " + id + " не найден"));
+
+        try {
+            contentStatsService.recordView("PODCAST", id);
+        } catch (Exception e) {
+            log.warn("Не удалось закэшировать просмотр подкаста id={}: {}", id, e.getMessage());
+        }
+
+        return mapToShortResponse(podcast);
     }
 
     @Transactional
@@ -75,7 +99,10 @@ public class PodcastService {
     }
 
     @Transactional
-    @CacheEvict(value = "podcasts", key = "#id")
+    @Caching(evict = {
+            @CacheEvict(value = "podcasts", key = "#id"),
+            @CacheEvict(value = "podcasts_short", key = "#id")
+    })
     public void deletePodcast(Long id) {
         if (podcastRepository.existsById(id)) {
             podcastRepository.deleteById(id);
@@ -85,6 +112,13 @@ public class PodcastService {
                 log.warn("Не удалось очистить комментарии для подкаста id={}: {}", id, e.getMessage());
             }
         }
+    }
+
+    private PodcastShortResponseDto mapToShortResponse(Podcast podcast) {
+        return PodcastShortResponseDto.builder()
+                .id(podcast.getId())
+                .title(podcast.getTitle())
+                .build();
     }
 
     private PodcastResponseDto mapToResponse(Podcast podcast) {
