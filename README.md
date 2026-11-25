@@ -29,11 +29,11 @@
 
 ## Требования к окружению
 
-- Docker 24
-- Docker Compose 2.20
-- RAM: 1Gb (2Gb под нагрузкой)
-- CPU: 1core (2core под нагрузкой)
-- Drive: 2Gb под все компоненты, без учета хранимых данных
+- Docker 24+
+- Docker Compose 2.20+
+- RAM: 1Gb (2Gb+ под нагрузкой)
+- CPU: 1 core (2 core под нагрузкой)
+- Drive: 3Gb+ под образы и компоненты (~2.1 ГБ сами образы, без учета хранимых данных)
 
 ---
 
@@ -93,5 +93,12 @@ docker compose down -v
 
 ## Демонстрационные сценарии
 
-Все запросы, необходимые для тестирования/демонстрации собраны в postman-коллецию:
-postman/contentManager_popov_is.postman_collection.json
+Все запросы для тестирования и демонстрации собраны в Postman-коллекцию (`baseUrl = http://localhost:8080`):
+`postman/contentManager_popov_is.postman_collection.json`
+
+Базовый сценарий проверки:
+1. Наполнить БД тестовыми данными: `POST /api/v1/data-generator`
+2. Получить/создать/изменить/удалить контент (`/api/v1/articles`, `/api/v1/videos`, `/api/v1/podcasts`, `/api/v1/episodes`)
+3. Добавить комментарий и ответ к нему, получить дерево комментариев (`/api/v1/comments`)
+4. Проверить просмотры и топ-10 материалов (`/api/v1/stats`)
+5. Очистить БД и Redis: `DELETE /api/v1/data-generator`

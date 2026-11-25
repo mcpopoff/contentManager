@@ -33,12 +33,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/videos")
 @RequiredArgsConstructor
-@Tag(name = "Видео", description = "Api-методы для работы с видео")
+@Tag(name = "Видео", description = "Методы для работы с видео")
 public class VideoController {
 
     private final VideoService videoService;
 
-    @Operation(summary = "Получить список всех видео")
+    @Operation(summary = "Получение списка")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
@@ -53,7 +53,7 @@ public class VideoController {
         return ResponseEntity.ok(videoService.getAllVideos());
     }
 
-    @Operation(summary = "Получить видео по идентификатору")
+    @Operation(summary = "Получение по ID")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Видео найдено",
                     content = @Content(mediaType = "application/json",
@@ -72,7 +72,7 @@ public class VideoController {
         return ResponseEntity.ok(videoService.getVideoById(id));
     }
 
-    @Operation(summary = "Добавить видео")
+    @Operation(summary = "Создание")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Видео успешно создано",
                     content = @Content(mediaType = "application/json",
@@ -91,7 +91,7 @@ public class VideoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @Operation(summary = "Обновление видео")
+    @Operation(summary = "Изменение")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Видео успешно обновлено",
                     content = @Content(mediaType = "application/json",
@@ -114,7 +114,7 @@ public class VideoController {
         return ResponseEntity.ok(videoService.updateVideo(id, dto));
     }
 
-    @Operation(summary = "Удаление видео")
+    @Operation(summary = "Удаление")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Видео удалено (или уже отсутствовало)"),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",

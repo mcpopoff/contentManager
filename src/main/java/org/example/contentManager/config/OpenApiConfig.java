@@ -15,9 +15,11 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("Content Management System API")
                         .version("1.0")
-                        .description("REST API системы управления контентом для мультиформатного медиапортала (статьи, видео, подкасты и эпизоды)")
+                        .description("Система управления контентом для мультиформатного медиапортала")
                         .contact(new Contact()
                                 .name("Медиапортал")
-                                .url("https://example.com")));
+                                .email("79048458745@ya.ru")
+                        )
+                );
     }
 }

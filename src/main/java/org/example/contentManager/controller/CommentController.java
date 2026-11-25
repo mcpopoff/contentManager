@@ -33,12 +33,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/comments")
 @RequiredArgsConstructor
-@Tag(name = "Комментарии", description = "Api-методы для работы с комментариями")
+@Tag(name = "Комментарии", description = "Методы для работы с комментариями")
 public class CommentController {
 
     private final CommentService commentService;
 
-    @Operation(summary = "Добавить комментарий к материалу")
+    @Operation(summary = "Создать")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Комментарий успешно создан",
                     content = @Content(mediaType = "application/json",
@@ -57,7 +57,7 @@ public class CommentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @Operation(summary = "Добавить вложенный ответ к существующему комментарию")
+    @Operation(summary = "Создать ответ на комментарий")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Ответ успешно добавлен",
                     content = @Content(mediaType = "application/json",
@@ -82,7 +82,7 @@ public class CommentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(reply);
     }
 
-    @Operation(summary = "Получить дерево комментариев для выбранного контента")
+    @Operation(summary = "Получить список комментариев (дерево)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
@@ -104,7 +104,7 @@ public class CommentController {
         return ResponseEntity.ok(commentService.getCommentTree(contentId));
     }
 
-    @Operation(summary = "Получить комментарий по идентификатору")
+    @Operation(summary = "Получить по ID")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Комментарий найден",
                     content = @Content(mediaType = "application/json",
@@ -124,7 +124,7 @@ public class CommentController {
         return ResponseEntity.ok(commentService.getCommentById(id));
     }
 
-    @Operation(summary = "Получить комментарий по идентификатору с вложенными ответами")
+    @Operation(summary = "Получить по ID с ответами")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Комментарий найден",
                     content = @Content(mediaType = "application/json",
@@ -144,7 +144,7 @@ public class CommentController {
         return ResponseEntity.ok(commentService.getCommentWithReplies(id));
     }
 
-    @Operation(summary = "Удаление комментария")
+    @Operation(summary = "Удаление с дочерними")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Комментарий удален (или уже отсутствовал)"),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",

@@ -27,12 +27,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/episodes")
 @RequiredArgsConstructor
-@Tag(name = "Эпизоды", description = "Api-методы для работы с эпизодами")
+@Tag(name = "Эпизоды подкастов", description = "Методы для работы с эпизодами подкастов")
 public class EpisodeController {
 
     private final EpisodeService episodeService;
 
-    @Operation(summary = "Получить эпизод по идентификатору")
+    @Operation(summary = "Получение по ID")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Эпизод найден",
                     content = @Content(mediaType = "application/json",
@@ -51,7 +51,7 @@ public class EpisodeController {
         return ResponseEntity.ok(episodeService.getEpisodeById(id));
     }
 
-    @Operation(summary = "Обновление эпизода")
+    @Operation(summary = "Изменение")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Эпизод успешно обновлен",
                     content = @Content(mediaType = "application/json",
@@ -74,7 +74,7 @@ public class EpisodeController {
         return ResponseEntity.ok(episodeService.updateEpisode(id, dto));
     }
 
-    @Operation(summary = "Удаление эпизода")
+    @Operation(summary = "Удаление")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Эпизод удален (или уже отсутствовал)"),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",

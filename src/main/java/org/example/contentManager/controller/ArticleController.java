@@ -33,12 +33,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/articles")
 @RequiredArgsConstructor
-@Tag(name = "Статьи", description = "Api-методы для работы со статьями")
+@Tag(name = "Статьи", description = "Методы для работы со статьями")
 public class ArticleController {
 
     private final ArticleService articleService;
 
-    @Operation(summary = "Получить список всех статей")
+    @Operation(summary = "Получение списка")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
@@ -53,7 +53,7 @@ public class ArticleController {
         return ResponseEntity.ok(articleService.getAllArticles());
     }
 
-    @Operation(summary = "Получить статью по идентификатору")
+    @Operation(summary = "Получение по ID")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Статья найдена",
                     content = @Content(mediaType = "application/json",
@@ -72,7 +72,7 @@ public class ArticleController {
         return ResponseEntity.ok(articleService.getArticleById(id));
     }
 
-    @Operation(summary = "Добавить статью")
+    @Operation(summary = "Создание")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Статья успешно создана",
                     content = @Content(mediaType = "application/json",
@@ -91,7 +91,7 @@ public class ArticleController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @Operation(summary = "Обновление статьи")
+    @Operation(summary = "Изменение")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Статья успешно обновлена",
                     content = @Content(mediaType = "application/json",
@@ -114,7 +114,7 @@ public class ArticleController {
         return ResponseEntity.ok(articleService.updateArticle(id, dto));
     }
 
-    @Operation(summary = "Удаление статьи")
+    @Operation(summary = "Удаление")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Статья удалена (или уже отсутствовала)"),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",

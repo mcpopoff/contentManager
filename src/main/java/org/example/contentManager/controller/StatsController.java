@@ -31,12 +31,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/stats")
 @RequiredArgsConstructor
-@Tag(name = "Статистика", description = "Api-методы для работы со статистикой")
+@Tag(name = "Статистика", description = "Методы для работы со статистикой просмотров")
 public class StatsController {
 
     private final ContentStatsService contentStatsService;
 
-    @Operation(summary = "Зафиксировать просмотр контента")
+    @Operation(summary = "Закешировать просмотр")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
@@ -56,7 +56,7 @@ public class StatsController {
         return ResponseEntity.ok(stats);
     }
 
-    @Operation(summary = "Получить рейтинг популярного контента")
+    @Operation(summary = "Топ-10 за час или за все время")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
@@ -75,7 +75,7 @@ public class StatsController {
         return ResponseEntity.ok(contentStatsService.getPopularContent(limit, window));
     }
 
-    @Operation(summary = "Получить статистику просмотров материала")
+    @Operation(summary = "Статистика по ID")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",

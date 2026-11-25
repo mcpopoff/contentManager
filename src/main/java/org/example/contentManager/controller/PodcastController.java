@@ -37,13 +37,13 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/podcasts")
 @RequiredArgsConstructor
-@Tag(name = "Подкасты", description = "Api-методы для работы с подкастами")
+@Tag(name = "Подкасты и эпизоды", description = "Методы для работы с подкастами и их эпизодами")
 public class PodcastController {
 
     private final PodcastService podcastService;
     private final EpisodeService episodeService;
 
-    @Operation(summary = "Получить список всех подкастов")
+    @Operation(summary = "Получение списка с эпизодами")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
@@ -58,7 +58,7 @@ public class PodcastController {
         return ResponseEntity.ok(podcastService.getAllPodcasts());
     }
 
-    @Operation(summary = "Получить список всех подкастов без эпизодов")
+    @Operation(summary = "Получение списка без эпизодов")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
@@ -73,7 +73,7 @@ public class PodcastController {
         return ResponseEntity.ok(podcastService.getAllPodcastsWithoutEpisodes());
     }
 
-    @Operation(summary = "Получить подкаст по идентификатору")
+    @Operation(summary = "Получение с эпизодами по ID")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Подкаст найден",
                     content = @Content(mediaType = "application/json",
@@ -92,7 +92,7 @@ public class PodcastController {
         return ResponseEntity.ok(podcastService.getPodcastById(id));
     }
 
-    @Operation(summary = "Получить подкаст по идентификатору без эпизодов")
+    @Operation(summary = "Получение без эпизодов по ID")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Подкаст найден",
                     content = @Content(mediaType = "application/json",
@@ -111,7 +111,7 @@ public class PodcastController {
         return ResponseEntity.ok(podcastService.getPodcastWithoutEpisodesById(id));
     }
 
-    @Operation(summary = "Добавить подкаст")
+    @Operation(summary = "Создание")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Подкаст успешно создан",
                     content = @Content(mediaType = "application/json",
@@ -130,7 +130,7 @@ public class PodcastController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @Operation(summary = "Обновление подкаста")
+    @Operation(summary = "Изменение")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Подкаст успешно обновлен",
                     content = @Content(mediaType = "application/json",
@@ -153,7 +153,7 @@ public class PodcastController {
         return ResponseEntity.ok(podcastService.updatePodcast(id, dto));
     }
 
-    @Operation(summary = "Удаление подкаста")
+    @Operation(summary = "Удаление подкаста с эпизодами")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Подкаст удален (или уже отсутствовал)"),
             @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
@@ -168,7 +168,7 @@ public class PodcastController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Получить все эпизоды подкаста")
+    @Operation(summary = "Получение списка эпизодов подкаста")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
@@ -187,7 +187,7 @@ public class PodcastController {
         return ResponseEntity.ok(episodeService.getEpisodesByPodcastId(podcastId));
     }
 
-    @Operation(summary = "Добавить эпизод в подкаст")
+    @Operation(summary = "Создание эпизода подкаста")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Эпизод успешно создан",
                     content = @Content(mediaType = "application/json",

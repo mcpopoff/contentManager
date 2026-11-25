@@ -23,12 +23,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/data-generator")
 @RequiredArgsConstructor
 @Profile("staging")
-@Tag(name = "Генерация данных", description = "Api-методы для управления тестовыми данными")
+@Tag(name = "Тестовый контроллер данных", description = "Генерация и очистка тестовых данных (профиль staging)")
 public class DataGeneratorController {
 
     private final DataGeneratorService dataGeneratorService;
 
-    @Operation(summary = "Наполнить БД тестовыми данными")
+    @Operation(summary = "Генерация данных в БД")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
@@ -43,7 +43,7 @@ public class DataGeneratorController {
         return ResponseEntity.ok(dataGeneratorService.seedData());
     }
 
-    @Operation(summary = "Полная очистка БД")
+    @Operation(summary = "Очистка БД и Redis")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
