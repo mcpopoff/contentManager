@@ -1,0 +1,954 @@
+{
+  "info": {
+    "_postman_id": "5eb4be07-11cd-46ad-8bca-a8cff4eb9c65",
+    "name": "contentManager_popov_is",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "37037899"
+  },
+  "item": [
+    {
+      "name": "тестовый контроллер данных",
+      "item": [
+        {
+          "name": "генерация данных в бд",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/data-generator",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "data-generator"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "очистка бд/редис",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/data-generator",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "data-generator"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "статьи",
+      "item": [
+        {
+          "name": "получение списка",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "articles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "получение по ид",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles/81",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "articles",
+                "81"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "создание",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"статья №1\",\n  \"content\": \"содержимое 1\",\n  \"author\": \"Иван Иванов\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "articles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "изменение",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"81\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles/81",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "articles",
+                "81"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "удаление",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles/81",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "articles",
+                "81"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "видео",
+      "item": [
+        {
+          "name": "получение списка",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/videos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "videos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "получение по ид",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/videos/76",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "videos",
+                "76"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "создание",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"видео №1\",\n  \"url\": \"https://example.com/videos/1.mp4\",\n  \"durationSeconds\": 1111\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/videos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "videos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "изменение",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"76\",\n  \"durationSeconds\": 222\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/videos/76",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "videos",
+                "76"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "удаление",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/videos/76",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "videos",
+                "76"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "подкасты и эпизоды",
+      "item": [
+        {
+          "name": "получение списка с эпизодами",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "podcasts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "получение с эпизодами по ид",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/61",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "podcasts",
+                "61"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "получение списка без эпизодов",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/short",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "podcasts",
+                "short"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "получение без эпизодов по ид",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/61/short",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "podcasts",
+                "61",
+                "short"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "создание",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"подкаст №1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "podcasts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "изменение",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"61\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/61",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "podcasts",
+                "61"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "удаление подкаста с эпизодами",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/61",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "podcasts",
+                "61"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "эпизоды подкастов",
+      "item": [
+        {
+          "name": "получение списка",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/71/episodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "podcasts",
+                "71",
+                "episodes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "получение по ид",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/episodes/302",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "episodes",
+                "302"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "создание",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"episodeNumber\": 1,\n  \"title\": \"эпизод №1\",\n  \"audioUrl\": \"https://example.com/audio/ep1.mp3\",\n  \"durationSeconds\": 111\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/podcasts/71/episodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "podcasts",
+                "71",
+                "episodes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "изменение",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"episodeNumber\": 1,\n  \"title\": \"номер1\",\n  \"audioUrl\": \"https://example.com/audio/222.mp3\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/episodes/303",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "episodes",
+                "303"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "удаление",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/episodes/303",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "episodes",
+                "303"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "комментарии",
+      "item": [
+        {
+          "name": "получить список комментариев",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/comments/tree?contentType=ARTICLE&contentId=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "comments",
+                "tree"
+              ],
+              "query": [
+                {
+                  "key": "contentType",
+                  "value": "ARTICLE"
+                },
+                {
+                  "key": "contentId",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "получить по ид",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/comments/6b066730da08c0b97870fd7с",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "comments",
+                "6b066730da08c0b97870fd7с"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "получить по ид с ответами",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/comments/6b066730da08c0b97870fd7с/tree",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "comments",
+                "6b066730da08c0b97870fd7с",
+                "tree"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "создать",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentType\": \"ARTICLE\",\n  \"contentId\": 1,\n  \"author\": \"Иван\",\n  \"text\": \"какой-то текст2\",\n  \"metadata\": {\n    \"rating\": 5,\n    \"device\": \"mobile\",\n    \"pinned\": false\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "создать ответ на комментарий",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"author\": \"Анна\",\n  \"text\": \"какой-то ответ\",\n  \"metadata\": {\n    \"device\": \"desktop\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/comments/6b066701da08c0b97870fd7c/replies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "comments",
+                "6b066701da08c0b97870fd7c",
+                "replies"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "удаление с дочерними",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/comments/6b066701da08c0b97870fd7c",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "comments",
+                "6b066701da08c0b97870fd7c"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "статистика",
+      "item": [
+        {
+          "name": "закешировать просмотр",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentType\": \"ARTICLE\",\n  \"contentId\": 75\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stats/views",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stats",
+                "views"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "топ 10 за час",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stats/popular?limit=10&window=hour",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stats",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "window",
+                  "value": "hour"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "топ-10 за все время",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stats/popular?limit=10&window=total",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stats",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "window",
+                  "value": "total"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "статистика по ид",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stats/views/ARTICLE/75",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stats",
+                "views",
+                "ARTICLE",
+                "75"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "исключения",
+      "item": [
+        {
+          "name": "400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"content\": \"\",\n  \"author\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "articles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "articles",
+                "99999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "500",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notSupportedMethod",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notSupportedMethod"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}
