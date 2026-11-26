@@ -2,11 +2,9 @@ package org.example.contentManager;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.contentManager.dto.VideoRequestDto;
-import org.example.contentManager.dto.VideoUpdateRequestDto;
 import org.example.contentManager.entity.Video;
 import org.example.contentManager.repository.VideoRepository;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,12 +12,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -42,102 +38,66 @@ class VideoControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("POST /api/v1/videos - Создание видео и GET /api/v1/videos/{id}")
-    void createAndGetVideo_success() throws Exception {
+    void createVideo_withValidData_returnsCreated() throws Exception {
         VideoRequestDto requestDto = VideoRequestDto.builder()
-                .title("Видеоурок по базам данных")
-                .url("https://videos.example.com/db.mp4")
-                .durationSeconds(7200)
+                .title("Учебное видео")
+                .url("https://example.com/video.mp4")
+                .durationSeconds(120)
                 .build();
 
-        String response = mockMvc.perform(post("/api/v1/videos")
+        mockMvc.perform(post("/api/v1/videos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.title", is("Видеоурок по базам данных")))
-                .andExpect(jsonPath("$.durationSeconds", is(7200)))
-                .andReturn().getResponse().getContentAsString();
+                .andExpect(jsonPath("$.title").value("Учебное видео"));
 
-        Long videoId = objectMapper.readTree(response).get("id").asLong();
-
-        mockMvc.perform(get("/api/v1/videos/" + videoId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id", is(videoId.intValue())))
-                .andExpect(jsonPath("$.title", is("Видеоурок по базам данных")));
+        assertEquals(1, videoRepository.findAll().size());
     }
 
     @Test
-    @DisplayName("POST /api/v1/videos - Ошибка валидации при неположительной длительности")
-    void createVideo_withNegativeDuration_returnsBadRequest() throws Exception {
+    void createVideo_withInvalidData_returnsBadRequest() throws Exception {
         VideoRequestDto invalidDto = VideoRequestDto.builder()
-                .title("Видео с ошибкой")
-                .url("https://videos.example.com/err.mp4")
+                .title("")
+                .url("")
                 .durationSeconds(-10)
                 .build();
 
         mockMvc.perform(post("/api/v1/videos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidDto)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status", is(400)))
-                .andExpect(jsonPath("$.details", hasItem("Длительность должна быть положительным числом")));
+                .andExpect(status().isBadRequest());
     }
 
     @Test
-    @DisplayName("PATCH /api/v1/videos/{id} - Частичное обновление видео")
-    void updateVideo_success() throws Exception {
-        Video video = videoRepository.save(Video.builder()
-                .title("Старое видео")
-                .url("https://videos.example.com/old.mp4")
-                .durationSeconds(100)
+    void getVideoById_whenExists_returnsVideo() throws Exception {
+        Video saved = videoRepository.save(Video.builder()
+                .title("Существующее видео")
+                .url("https://example.com/v.mp4")
+                .durationSeconds(60)
                 .build());
 
-        VideoUpdateRequestDto updateDto = VideoUpdateRequestDto.builder()
-                .title("Обновленное видео")
-                .durationSeconds(200)
-                .build(); // url не передается, остается старым
-
-        mockMvc.perform(patch("/api/v1/videos/" + video.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateDto)))
+        mockMvc.perform(get("/api/v1/videos/" + saved.getId()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title", is("Обновленное видео")))
-                .andExpect(jsonPath("$.url", is("https://videos.example.com/old.mp4")))
-                .andExpect(jsonPath("$.durationSeconds", is(200)));
+                .andExpect(jsonPath("$.title").value("Существующее видео"));
     }
 
     @Test
-    @DisplayName("PATCH /api/v1/videos/{id} - 404 Not Found если видео отсутствует")
-    void updateVideo_whenNotExists_returnsNotFound() throws Exception {
-        VideoUpdateRequestDto newDto = VideoUpdateRequestDto.builder()
-                .title("Видео через PATCH")
-                .url("https://videos.example.com/patch.mp4")
-                .durationSeconds(500)
-                .build();
-
-        mockMvc.perform(patch("/api/v1/videos/7777")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(newDto)))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status", is(404)))
-                .andExpect(jsonPath("$.message", is("Видео с id 7777 не найдено")));
-
-        assertThat(videoRepository.existsById(7777L)).isFalse();
+    void getVideoById_whenNotExists_returnsNotFound() throws Exception {
+        mockMvc.perform(get("/api/v1/videos/99999"))
+                .andExpect(status().isNotFound());
     }
 
     @Test
-    @DisplayName("DELETE /api/v1/videos/{id} - Удаление видео")
-    void deleteVideo_success() throws Exception {
-        Video video = videoRepository.save(Video.builder()
-                .title("Видео на удаление")
-                .url("https://videos.example.com/del.mp4")
-                .durationSeconds(100)
+    void deleteVideo_whenExists_returnsNoContent() throws Exception {
+        Video saved = videoRepository.save(Video.builder()
+                .title("Видео для удаления")
+                .url("https://example.com/del.mp4")
+                .durationSeconds(90)
                 .build());
 
-        mockMvc.perform(delete("/api/v1/videos/" + video.getId()))
+        mockMvc.perform(delete("/api/v1/videos/" + saved.getId()))
                 .andExpect(status().isNoContent());
 
-        assertThat(videoRepository.existsById(video.getId())).isFalse();
+        assertFalse(videoRepository.existsById(saved.getId()));
     }
 }

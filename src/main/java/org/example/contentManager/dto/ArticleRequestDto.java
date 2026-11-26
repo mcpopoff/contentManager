@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Запрос на добавление или обновление статьи")
+@Schema(description = "Запрос на добавление статьи")
 public class ArticleRequestDto {
 
     @NotBlank(message = "Заголовок статьи обязателен")

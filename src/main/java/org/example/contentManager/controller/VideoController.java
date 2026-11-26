@@ -11,7 +11,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.contentManager.dto.ErrorResponseDto;
 import org.example.contentManager.dto.VideoRequestDto;
 import org.example.contentManager.dto.VideoResponseDto;
 import org.example.contentManager.dto.VideoUpdateRequestDto;
@@ -43,9 +42,7 @@ public class VideoController {
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = VideoResponseDto.class)))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping
     public ResponseEntity<List<VideoResponseDto>> getAllVideos() {
@@ -58,12 +55,8 @@ public class VideoController {
             @ApiResponse(responseCode = "200", description = "Видео найдено",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = VideoResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Видео не найдено",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "404", description = "Видео не найдено"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/{id}")
     public ResponseEntity<VideoResponseDto> getVideoById(
@@ -77,12 +70,8 @@ public class VideoController {
             @ApiResponse(responseCode = "201", description = "Видео успешно создано",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = VideoResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Невалидные входные данные"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PostMapping
     public ResponseEntity<VideoResponseDto> createVideo(@Valid @RequestBody VideoRequestDto dto) {
@@ -96,15 +85,9 @@ public class VideoController {
             @ApiResponse(responseCode = "200", description = "Видео успешно обновлено",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = VideoResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Видео не найдено",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Невалидные входные данные"),
+            @ApiResponse(responseCode = "404", description = "Видео не найдено"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PatchMapping("/{id}")
     public ResponseEntity<VideoResponseDto> updateVideo(
@@ -117,9 +100,7 @@ public class VideoController {
     @Operation(summary = "Удаление")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Видео удалено (или уже отсутствовало)"),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteVideo(

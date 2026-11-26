@@ -74,7 +74,7 @@ docker compose down -v
 ---
 
 ## Обработка ошибок
-Исключения перехватываются в централизованном `GlobalExceptionHandler` и возвращает единообразный DTO
+Используется стандартная обработка ошибок Spring Boot с HTTP-статусами (`400 Bad Request`, `404 Not Found`, `500 Internal Server Error`).
 
 ---
 

@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.EpisodeResponseDto;
 import org.example.contentManager.dto.EpisodeUpdateRequestDto;
-import org.example.contentManager.dto.ErrorResponseDto;
 import org.example.contentManager.service.EpisodeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -37,12 +36,8 @@ public class EpisodeController {
             @ApiResponse(responseCode = "200", description = "Эпизод найден",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = EpisodeResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Эпизод не найден",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "404", description = "Эпизод не найден"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/{id}")
     public ResponseEntity<EpisodeResponseDto> getEpisodeById(
@@ -56,15 +51,9 @@ public class EpisodeController {
             @ApiResponse(responseCode = "200", description = "Эпизод успешно обновлен",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = EpisodeResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Эпизод или указанный подкаст не найден",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Невалидные входные данные"),
+            @ApiResponse(responseCode = "404", description = "Эпизод или указанный подкаст не найден"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PatchMapping("/{id}")
     public ResponseEntity<EpisodeResponseDto> updateEpisode(
@@ -77,9 +66,7 @@ public class EpisodeController {
     @Operation(summary = "Удаление")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Эпизод удален (или уже отсутствовал)"),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEpisode(

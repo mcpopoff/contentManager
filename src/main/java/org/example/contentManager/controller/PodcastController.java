@@ -13,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.EpisodeRequestDto;
 import org.example.contentManager.dto.EpisodeResponseDto;
-import org.example.contentManager.dto.ErrorResponseDto;
 import org.example.contentManager.dto.PodcastRequestDto;
 import org.example.contentManager.dto.PodcastResponseDto;
 import org.example.contentManager.dto.PodcastShortResponseDto;
@@ -48,9 +47,7 @@ public class PodcastController {
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = PodcastResponseDto.class)))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping
     public ResponseEntity<List<PodcastResponseDto>> getAllPodcasts() {
@@ -63,9 +60,7 @@ public class PodcastController {
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = PodcastShortResponseDto.class)))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/short")
     public ResponseEntity<List<PodcastShortResponseDto>> getAllPodcastsWithoutEpisodes() {
@@ -78,12 +73,8 @@ public class PodcastController {
             @ApiResponse(responseCode = "200", description = "Подкаст найден",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = PodcastResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Подкаст не найден",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "404", description = "Подкаст не найден"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/{id}")
     public ResponseEntity<PodcastResponseDto> getPodcastById(
@@ -97,12 +88,8 @@ public class PodcastController {
             @ApiResponse(responseCode = "200", description = "Подкаст найден",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = PodcastShortResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Подкаст не найден",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "404", description = "Подкаст не найден"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/{id}/short")
     public ResponseEntity<PodcastShortResponseDto> getPodcastWithoutEpisodesById(
@@ -116,12 +103,8 @@ public class PodcastController {
             @ApiResponse(responseCode = "201", description = "Подкаст успешно создан",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = PodcastResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Невалидные входные данные"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PostMapping
     public ResponseEntity<PodcastResponseDto> createPodcast(@Valid @RequestBody PodcastRequestDto dto) {
@@ -135,15 +118,9 @@ public class PodcastController {
             @ApiResponse(responseCode = "200", description = "Подкаст успешно обновлен",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = PodcastResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Подкаст не найден",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Невалидные входные данные"),
+            @ApiResponse(responseCode = "404", description = "Подкаст не найден"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PatchMapping("/{id}")
     public ResponseEntity<PodcastResponseDto> updatePodcast(
@@ -156,9 +133,7 @@ public class PodcastController {
     @Operation(summary = "Удаление подкаста с эпизодами")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Подкаст удален (или уже отсутствовал)"),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePodcast(
@@ -173,12 +148,8 @@ public class PodcastController {
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = EpisodeResponseDto.class)))),
-            @ApiResponse(responseCode = "404", description = "Подкаст не найден",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "404", description = "Подкаст не найден"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/{podcastId}/episodes")
     public ResponseEntity<List<EpisodeResponseDto>> getEpisodesByPodcast(
@@ -192,15 +163,9 @@ public class PodcastController {
             @ApiResponse(responseCode = "201", description = "Эпизод успешно создан",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = EpisodeResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Подкаст не найден",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Невалидные входные данные"),
+            @ApiResponse(responseCode = "404", description = "Подкаст не найден"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PostMapping("/{podcastId}/episodes")
     public ResponseEntity<EpisodeResponseDto> createEpisode(

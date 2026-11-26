@@ -19,9 +19,9 @@ public class ContentStatsResponseDto {
     @Schema(description = "Идентификатор материала", example = "1")
     private Long contentId;
 
-    @Schema(description = "Количество просмотров за текущий час", example = "18")
+    @Schema(description = "Просмотры за текущий час", example = "18")
     private Long hourlyViews;
 
-    @Schema(description = "Общее количество просмотров за все время", example = "350")
+    @Schema(description = "Всего просмотров", example = "350")
     private Long totalViews;
 }

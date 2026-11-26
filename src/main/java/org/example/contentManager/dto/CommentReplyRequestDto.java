@@ -14,19 +14,19 @@ import java.util.Map;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Запрос на добавление ответа на комментарий")
+@Schema(description = "Запрос на создание ответа на комментарий")
 public class CommentReplyRequestDto {
 
     @NotBlank(message = "Имя автора обязательно")
     @Size(max = 255, message = "Имя автора не должно превышать 255 символов")
-    @Schema(description = "Автор ответа", example = "Мария")
+    @Schema(description = "Автор", example = "John Silver")
     private String author;
 
     @NotBlank(message = "Текст ответа обязателен")
     @Size(max = 2000, message = "Текст ответа не должен превышать 2000 символов")
-    @Schema(description = "Текст ответа", example = "Полностью согласна с вами!")
+    @Schema(description = "Текст", example = "Some reply")
     private String text;
 
-    @Schema(description = "Гибкие метаданные (device, reactions, tags и др.)", example = "{\"device\": \"desktop\"}")
+    @Schema(description = "Метаданные", example = "{\"device\": \"desktop\"}")
     private Map<String, Object> metadata;
 }

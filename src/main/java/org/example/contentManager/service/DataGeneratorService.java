@@ -40,13 +40,15 @@ public class DataGeneratorService {
 
     private final Random random = new Random();
 
-    @Transactional
-    public DataGeneratorSummaryDto seedData() {
-        log.info("старт генерации тестовых данных...");
+    private final static  int ENT_CNT = 10;
+    private final static int EP_CNT = 5;
 
-        // 1. Генерация 10 статей
+    /**
+     * генерация статей
+     */
+    private List<Article> generateArticles(int count) {
         List<Article> articles = new ArrayList<>();
-        for (int i = 1; i <= 10; i++) {
+        for (int i = 1; i <= count; i++) {
             articles.add(Article.builder()
                     .title("статья #" + i)
                     .content("содержание #" + i)
@@ -54,29 +56,35 @@ public class DataGeneratorService {
                     .publishedAt(Instant.now().minus(i * 3L, ChronoUnit.DAYS))
                     .build());
         }
-        List<Article> savedArticles = articleRepository.saveAll(articles);
+        return articleRepository.saveAll(articles);
+    }
 
-        // 2. Генерация 10 видео
+    /**
+     * генерация видео
+     */
+    private List<Video> generateVideos(int count) {
         List<Video> videos = new ArrayList<>();
-        for (int i = 1; i <= 10; i++) {
+        for (int i = 1; i <= count; i++) {
             videos.add(Video.builder()
                     .title("видео #" + i)
                     .url("https://example.com/videos/v" + i + ".mp4")
                     .durationSeconds(600 + i * 180)
                     .build());
         }
-        List<Video> savedVideos = videoRepository.saveAll(videos);
+        return videoRepository.saveAll(videos);
+    }
 
-        // 3. Генерация 10 подкастов и для каждого от 2 до 7 эпизодов
+    /**
+     * генерация подкастов
+     */
+    private List<Podcast> generatePodcasts(int count) {
         List<Podcast> podcasts = new ArrayList<>();
-        int totalEpisodes = 0;
-        for (int i = 1; i <= 10; i++) {
+        for (int i = 1; i <= count; i++) {
             Podcast podcast = Podcast.builder()
                     .title("подкаст #" + i)
                     .build();
 
-            int episodesCount = 2 + random.nextInt(6);
-            for (int ep = 1; ep <= episodesCount; ep++) {
+            for (int ep = 1; ep <= EP_CNT; ep++) {
                 Episode episode = Episode.builder()
                         .podcast(podcast)
                         .episodeNumber(ep)
@@ -85,15 +93,17 @@ public class DataGeneratorService {
                         .durationSeconds(1200 + ep * 150)
                         .build();
                 podcast.addEpisode(episode);
-                totalEpisodes++;
             }
             podcasts.add(podcast);
         }
-        podcastRepository.saveAll(podcasts);
+        return podcastRepository.saveAll(podcasts);
+    }
 
-        // 4. Генерация комментариев в MongoDB с гибкими метаданными и вложенными ответами
-        int totalComments = 0;
-        for (Article article : savedArticles) {
+    /**
+     * генерация комментов
+     */
+    private void generateComments(List<Article> articles) {
+        for (Article article : articles) {
             Comment rootComment = Comment.builder()
                     .contentId(article.getId())
                     .contentType("ARTICLE")
@@ -103,7 +113,6 @@ public class DataGeneratorService {
                     .metadata(Map.of("rating", 5, "device", "web", "pinned", false))
                     .build();
             Comment savedRoot = commentRepository.save(rootComment);
-            totalComments++;
 
             Comment reply = Comment.builder()
                     .contentId(article.getId())
@@ -115,63 +124,72 @@ public class DataGeneratorService {
                     .metadata(Map.of("badge", "staff", "verified", true))
                     .build();
             commentRepository.save(reply);
-            totalComments++;
-
-            // 5. Инициализация просмотров в Redis
-            int views = 10 + random.nextInt(90);
-            for (int v = 0; v < views; v++) {
-                contentStatsService.recordView("ARTICLE", article.getId());
-            }
         }
+    }
 
-        log.info("генерация данных завершена: 10 статей, 10 видео, 10 подкастов (всего {} эпизодов), {} комментариев",
-                totalEpisodes, totalComments);
+    /**
+     * кэширование просмотров
+     */
+    private void cacheStats(Article article) {
+        int views = 10 + random.nextInt(90);
+        for (int v = 0; v < views; v++) {
+            contentStatsService.recordView("ARTICLE", article.getId());
+        }
+    }
+
+    /**
+     * кэширование просмотров
+     */
+    private void cacheStats(List<Article> articles) {
+        articles.forEach(this::cacheStats);
+    }
+
+    /**
+     * генератор данных
+     */
+    @Transactional
+    public DataGeneratorSummaryDto seedData() {
+        log.info("старт генерации тестовых данных...");
+        List<Article> articles = generateArticles(ENT_CNT);
+        List<Video> videos =  generateVideos(ENT_CNT);
+        List<Podcast> podcasts = generatePodcasts(ENT_CNT);
+        generateComments(articles);
+        cacheStats(articles);
+
+
+        log.info("генерация данных завершена: {} статей, {} видео, {} подкастов, {} эпизодов, {} комментариев",
+                articles.size(), videos.size() ,podcasts.size(), podcasts.size() * EP_CNT, articles.size()*2);
 
         return DataGeneratorSummaryDto.builder()
                 .message("тестовые данные успешно сгенерированы")
-                .articlesCount(savedArticles.size())
-                .videosCount(savedVideos.size())
+                .articlesCount(articles.size())
+                .videosCount(videos.size())
                 .podcastsCount(podcasts.size())
-                .episodesCount(totalEpisodes)
-                .commentsCount(totalComments)
+                .episodesCount(podcasts.size() * EP_CNT)
+                .commentsCount(articles.size()*2)
                 .build();
     }
 
     @Transactional
     public DataGeneratorSummaryDto clearData() {
-        log.info("Начало полной очистки тестовых данных...");
+        log.info("удаление данных");
 
         episodeRepository.deleteAll();
         podcastRepository.deleteAll();
         videoRepository.deleteAll();
         articleRepository.deleteAll();
-
-        try {
-            commentRepository.deleteAll();
-        } catch (Exception e) {
-            log.warn("Ошибка при очистке MongoDB: {}", e.getMessage());
-        }
-
-        try {
-            contentStatsService.clearAllStats();
-        } catch (Exception e) {
-            log.warn("Ошибка при очистке Redis статистики: {}", e.getMessage());
-        }
-
-        try {
-            for (String cacheName : cacheManager.getCacheNames()) {
-                Cache cache = cacheManager.getCache(cacheName);
-                if (cache != null) {
-                    cache.clear();
-                }
+        commentRepository.deleteAll();
+        contentStatsService.clearAllStats();
+        for (String cacheName : cacheManager.getCacheNames()) {
+            Cache cache = cacheManager.getCache(cacheName);
+            if (cache != null) {
+                cache.clear();
             }
-        } catch (Exception e) {
-            log.warn("Ошибка при очистке кэша: {}", e.getMessage());
         }
 
-        log.info("Полная очистка тестовых данных успешно завершена.");
+        log.info("удаление данных ок");
         return DataGeneratorSummaryDto.builder()
-                .message("База данных, MongoDB и кэши успешно очищены")
+                .message("ОК")
                 .articlesCount(0)
                 .videosCount(0)
                 .podcastsCount(0)

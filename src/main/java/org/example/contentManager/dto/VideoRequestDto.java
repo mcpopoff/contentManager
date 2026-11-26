@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Запрос на добавление или обновление видео")
+@Schema(description = "Запрос на добавление видео")
 public class VideoRequestDto {
 
     @NotBlank(message = "Заголовок видео обязателен")

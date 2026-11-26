@@ -4,13 +4,19 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.ContentStatsResponseDto;
 import org.example.contentManager.dto.PopularContentDto;
+import org.example.contentManager.entity.Article;
+import org.example.contentManager.entity.Episode;
+import org.example.contentManager.entity.Podcast;
+import org.example.contentManager.entity.Video;
 import org.example.contentManager.repository.ArticleRepository;
 import org.example.contentManager.repository.EpisodeRepository;
 import org.example.contentManager.repository.PodcastRepository;
 import org.example.contentManager.repository.VideoRepository;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -113,11 +119,11 @@ public class ContentStatsService {
 
     private String normalizeContentType(String type) {
         if (type == null || type.isBlank()) {
-            throw new IllegalArgumentException("Тип контента не может быть пустым");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Тип контента не может быть пустым");
         }
         String upper = type.trim().toUpperCase(Locale.ROOT);
         if (!upper.equals("ARTICLE") && !upper.equals("VIDEO") && !upper.equals("PODCAST") && !upper.equals("EPISODE")) {
-            throw new IllegalArgumentException("Недопустимый тип контента: " + type + ". Допустимые: ARTICLE, VIDEO, PODCAST, EPISODE");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Недопустимый тип контента: " + type + ". Допустимые: ARTICLE, VIDEO, PODCAST, EPISODE");
         }
         return upper;
     }
@@ -125,10 +131,10 @@ public class ContentStatsService {
     private String resolveTitle(String contentType, Long id) {
         try {
             return switch (contentType) {
-                case "ARTICLE" -> articleRepository.findById(id).map(a -> a.getTitle()).orElse("Статья #" + id);
-                case "VIDEO" -> videoRepository.findById(id).map(v -> v.getTitle()).orElse("Видео #" + id);
-                case "PODCAST" -> podcastRepository.findById(id).map(p -> p.getTitle()).orElse("Подкаст #" + id);
-                case "EPISODE" -> episodeRepository.findById(id).map(e -> e.getTitle()).orElse("Эпизод #" + id);
+                case "ARTICLE" -> articleRepository.findById(id).map(Article::getTitle).orElse("Статья #" + id);
+                case "VIDEO" -> videoRepository.findById(id).map(Video::getTitle).orElse("Видео #" + id);
+                case "PODCAST" -> podcastRepository.findById(id).map(Podcast::getTitle).orElse("Подкаст #" + id);
+                case "EPISODE" -> episodeRepository.findById(id).map(Episode::getTitle).orElse("Эпизод #" + id);
                 default -> "Материал #" + id;
             };
         } catch (Exception e) {

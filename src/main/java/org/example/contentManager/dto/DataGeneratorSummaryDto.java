@@ -13,21 +13,21 @@ import lombok.NoArgsConstructor;
 @Schema(description = "Сводка о генерации или очистке тестовых данных")
 public class DataGeneratorSummaryDto {
 
-    @Schema(description = "Сообщение о статусе операции", example = "Тестовые данные успешно сгенерированы")
+    @Schema(description = "Сообщение", example = "тестовые данные успешно сгенерированы")
     private String message;
 
-    @Schema(description = "Количество созданных статей", example = "10")
+    @Schema(description = "Количество статей", example = "10")
     private Integer articlesCount;
 
-    @Schema(description = "Количество созданных видео", example = "10")
+    @Schema(description = "Количество видео", example = "10")
     private Integer videosCount;
 
-    @Schema(description = "Количество созданных подкастов", example = "10")
+    @Schema(description = "Количество подкастов", example = "10")
     private Integer podcastsCount;
 
-    @Schema(description = "Количество созданных эпизодов", example = "45")
+    @Schema(description = "Количество эпизодов", example = "50")
     private Integer episodesCount;
 
-    @Schema(description = "Количество созданных комментариев в MongoDB", example = "20")
+    @Schema(description = "Количество комментариев", example = "20")
     private Integer commentsCount;
 }

@@ -14,7 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.CommentReplyRequestDto;
 import org.example.contentManager.dto.CommentRequestDto;
 import org.example.contentManager.dto.CommentResponseDto;
-import org.example.contentManager.dto.ErrorResponseDto;
 import org.example.contentManager.service.CommentService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -43,12 +42,8 @@ public class CommentController {
             @ApiResponse(responseCode = "201", description = "Комментарий успешно создан",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = CommentResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Невалидные входные данные"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PostMapping
     public ResponseEntity<CommentResponseDto> createComment(@Valid @RequestBody CommentRequestDto dto) {
@@ -62,15 +57,9 @@ public class CommentController {
             @ApiResponse(responseCode = "201", description = "Ответ успешно добавлен",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = CommentResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Родительский комментарий не найден",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Невалидные входные данные"),
+            @ApiResponse(responseCode = "404", description = "Родительский комментарий не найден"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PostMapping("/{commentId}/replies")
     public ResponseEntity<CommentResponseDto> addReply(
@@ -87,19 +76,13 @@ public class CommentController {
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = CommentResponseDto.class)))),
-            @ApiResponse(responseCode = "400", description = "Некорректный идентификатор",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Некорректный идентификатор"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/tree")
     public ResponseEntity<List<CommentResponseDto>> getCommentTree(
             @Parameter(description = "Идентификатор материала", example = "1")
-            @RequestParam Long contentId,
-            @Parameter(description = "Тип контента (опционально: ARTICLE, VIDEO, PODCAST, EPISODE)", example = "ARTICLE")
-            @RequestParam(required = false) String contentType) {
+            @RequestParam Long contentId) {
         log.info("GET /api/v1/comments/tree");
         return ResponseEntity.ok(commentService.getCommentTree(contentId));
     }
@@ -109,12 +92,8 @@ public class CommentController {
             @ApiResponse(responseCode = "200", description = "Комментарий найден",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = CommentResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Комментарий не найден",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "404", description = "Комментарий не найден"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/{id}")
     public ResponseEntity<CommentResponseDto> getCommentById(
@@ -129,12 +108,8 @@ public class CommentController {
             @ApiResponse(responseCode = "200", description = "Комментарий найден",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = CommentResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Комментарий не найден",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "404", description = "Комментарий не найден"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/{id}/tree")
     public ResponseEntity<CommentResponseDto> getCommentWithReplies(
@@ -147,9 +122,7 @@ public class CommentController {
     @Operation(summary = "Удаление с дочерними")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Комментарий удален (или уже отсутствовал)"),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteComment(

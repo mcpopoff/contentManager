@@ -14,10 +14,10 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Запрос на добавление или обновление эпизода подкаста")
+@Schema(description = "Запрос на добавление эпизода подкаста")
 public class EpisodeRequestDto {
 
-    @Schema(description = "Идентификатор подкаста (опционально для PUT)", example = "1")
+    @Schema(description = "Идентификатор подкаста", example = "1")
     private Long podcastId;
 
     @NotNull(message = "Номер эпизода обязателен")

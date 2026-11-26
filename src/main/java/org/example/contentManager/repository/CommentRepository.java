@@ -13,7 +13,5 @@ public interface CommentRepository extends MongoRepository<Comment, String> {
 
     List<Comment> findAllByParentCommentId(String parentCommentId);
 
-    void deleteAllByContentId(Long contentId);
-
     void deleteAllByContentTypeAndContentId(String contentType, Long contentId);
 }

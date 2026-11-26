@@ -15,8 +15,10 @@ import org.example.contentManager.repository.PodcastRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -90,7 +92,7 @@ public class PodcastService {
 
         if (dto.getTitle() != null) {
             if (dto.getTitle().trim().isEmpty()) {
-                throw new IllegalArgumentException("Название подкаста не должно быть пустым");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Название подкаста не должно быть пустым");
             }
             podcast.setTitle(dto.getTitle().trim());
         }
@@ -107,7 +109,7 @@ public class PodcastService {
         if (podcastRepository.existsById(id)) {
             podcastRepository.deleteById(id);
             try {
-                commentRepository.deleteAllByContentId(id);
+                commentRepository.deleteAllByContentTypeAndContentId("PODCAST", id);
             } catch (Exception e) {
                 log.warn("Не удалось очистить комментарии для подкаста id={}: {}", id, e.getMessage());
             }

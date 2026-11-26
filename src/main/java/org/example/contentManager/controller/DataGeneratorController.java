@@ -9,7 +9,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.DataGeneratorSummaryDto;
-import org.example.contentManager.dto.ErrorResponseDto;
 import org.example.contentManager.service.DataGeneratorService;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
@@ -33,9 +32,7 @@ public class DataGeneratorController {
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = DataGeneratorSummaryDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PostMapping
     public ResponseEntity<DataGeneratorSummaryDto> seedData() {
@@ -48,9 +45,7 @@ public class DataGeneratorController {
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = DataGeneratorSummaryDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @DeleteMapping
     public ResponseEntity<DataGeneratorSummaryDto> clearDataDelete() {

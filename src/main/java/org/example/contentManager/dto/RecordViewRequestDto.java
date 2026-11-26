@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Запрос на фиксацию просмотра материала")
+@Schema(description = "Запрос на фиксацию просмотра")
 public class RecordViewRequestDto {
 
     @NotBlank(message = "Тип контента обязателен")

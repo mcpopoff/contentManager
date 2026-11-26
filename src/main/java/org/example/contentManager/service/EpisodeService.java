@@ -13,8 +13,10 @@ import org.example.contentManager.repository.EpisodeRepository;
 import org.example.contentManager.repository.PodcastRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -81,13 +83,13 @@ public class EpisodeService {
         }
         if (dto.getTitle() != null) {
             if (dto.getTitle().trim().isEmpty()) {
-                throw new IllegalArgumentException("Заголовок эпизода не должен быть пустым");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Заголовок эпизода не должен быть пустым");
             }
             episode.setTitle(dto.getTitle().trim());
         }
         if (dto.getAudioUrl() != null) {
             if (dto.getAudioUrl().trim().isEmpty()) {
-                throw new IllegalArgumentException("URL аудиофайла не должен быть пустым");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "URL аудиофайла не должен быть пустым");
             }
             episode.setAudioUrl(dto.getAudioUrl().trim());
         }
@@ -116,7 +118,7 @@ public class EpisodeService {
             }
             episodeRepository.delete(episode);
             try {
-                commentRepository.deleteAllByContentId(episodeId);
+                commentRepository.deleteAllByContentTypeAndContentId("EPISODE", episodeId);
             } catch (Exception e) {
                 log.warn("Не удалось очистить комментарии для эпизода id={}: {}", episodeId, e.getMessage());
             }

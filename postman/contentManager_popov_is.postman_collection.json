@@ -587,7 +587,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/comments/tree?contentType=ARTICLE&contentId=1",
+              "raw": "{{baseUrl}}/api/v1/comments/tree?contentId=1",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -598,10 +598,6 @@
                 "tree"
               ],
               "query": [
-                {
-                  "key": "contentType",
-                  "value": "ARTICLE"
-                },
                 {
                   "key": "contentId",
                   "value": "1"
@@ -617,7 +613,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/comments/6b066730da08c0b97870fd7с",
+              "raw": "{{baseUrl}}/api/v1/comments/6b066730da08c0b97870fd7c",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -625,7 +621,7 @@
                 "api",
                 "v1",
                 "comments",
-                "6b066730da08c0b97870fd7с"
+                "6b066730da08c0b97870fd7c"
               ]
             }
           },
@@ -637,7 +633,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/comments/6b066730da08c0b97870fd7с/tree",
+              "raw": "{{baseUrl}}/api/v1/comments/6b066730da08c0b97870fd7c/tree",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -645,7 +641,7 @@
                 "api",
                 "v1",
                 "comments",
-                "6b066730da08c0b97870fd7с",
+                "6b066730da08c0b97870fd7c",
                 "tree"
               ]
             }

@@ -11,8 +11,10 @@ import org.example.contentManager.repository.CommentRepository;
 import org.example.contentManager.repository.VideoRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -64,13 +66,13 @@ public class VideoService {
 
         if (dto.getTitle() != null) {
             if (dto.getTitle().trim().isEmpty()) {
-                throw new IllegalArgumentException("Заголовок видео не должен быть пустым");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Заголовок видео не должен быть пустым");
             }
             video.setTitle(dto.getTitle().trim());
         }
         if (dto.getUrl() != null) {
             if (dto.getUrl().trim().isEmpty()) {
-                throw new IllegalArgumentException("URL видео не должен быть пустым");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "URL видео не должен быть пустым");
             }
             video.setUrl(dto.getUrl().trim());
         }
@@ -87,7 +89,7 @@ public class VideoService {
         if (videoRepository.existsById(id)) {
             videoRepository.deleteById(id);
             try {
-                commentRepository.deleteAllByContentId(id);
+                commentRepository.deleteAllByContentTypeAndContentId("VIDEO", id);
             } catch (Exception e) {
                 log.warn("Не удалось очистить комментарии для видео id={}: {}", id, e.getMessage());
             }

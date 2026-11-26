@@ -14,7 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.ArticleRequestDto;
 import org.example.contentManager.dto.ArticleResponseDto;
 import org.example.contentManager.dto.ArticleUpdateRequestDto;
-import org.example.contentManager.dto.ErrorResponseDto;
 import org.example.contentManager.service.ArticleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -43,9 +42,7 @@ public class ArticleController {
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = ArticleResponseDto.class)))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping
     public ResponseEntity<List<ArticleResponseDto>> getAllArticles() {
@@ -58,12 +55,8 @@ public class ArticleController {
             @ApiResponse(responseCode = "200", description = "Статья найдена",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ArticleResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Статья не найдена",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "404", description = "Статья не найдена"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/{id}")
     public ResponseEntity<ArticleResponseDto> getArticleById(
@@ -77,12 +70,8 @@ public class ArticleController {
             @ApiResponse(responseCode = "201", description = "Статья успешно создана",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ArticleResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Невалидные входные данные"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PostMapping
     public ResponseEntity<ArticleResponseDto> createArticle(@Valid @RequestBody ArticleRequestDto dto) {
@@ -96,15 +85,9 @@ public class ArticleController {
             @ApiResponse(responseCode = "200", description = "Статья успешно обновлена",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ArticleResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Статья не найдена",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Невалидные входные данные"),
+            @ApiResponse(responseCode = "404", description = "Статья не найдена"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PatchMapping("/{id}")
     public ResponseEntity<ArticleResponseDto> updateArticle(
@@ -117,9 +100,7 @@ public class ArticleController {
     @Operation(summary = "Удаление")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Статья удалена (или уже отсутствовала)"),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteArticle(

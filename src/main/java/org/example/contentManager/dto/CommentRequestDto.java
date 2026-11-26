@@ -16,7 +16,7 @@ import java.util.Map;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Запрос на создание корневого комментария к контенту")
+@Schema(description = "Запрос на создание комментария")
 public class CommentRequestDto {
 
     @NotNull(message = "ID контента обязателен")
@@ -24,19 +24,19 @@ public class CommentRequestDto {
     @Schema(description = "Идентификатор материала", example = "1")
     private Long contentId;
 
-    @Schema(description = "Тип контента (опционально: ARTICLE, VIDEO, PODCAST, EPISODE)", example = "ARTICLE")
+    @Schema(description = "Тип контента (ARTICLE, VIDEO, PODCAST, EPISODE)", example = "ARTICLE")
     private String contentType;
 
     @NotBlank(message = "Имя автора обязательно")
     @Size(max = 255, message = "Имя автора не должно превышать 255 символов")
-    @Schema(description = "Автор комментария", example = "Алексей")
+    @Schema(description = "Автор", example = "John Silver")
     private String author;
 
     @NotBlank(message = "Текст комментария обязателен")
     @Size(max = 2000, message = "Текст комментария не должен превышать 2000 символов")
-    @Schema(description = "Текст комментария", example = "Отличный материал! Спасибо за статью.")
+    @Schema(description = "Текст", example = "Some comment")
     private String text;
 
-    @Schema(description = "Гибкие метаданные (device, rating, tags, pinned и др.)", example = "{\"device\": \"mobile\", \"rating\": 5}")
+    @Schema(description = "Метаданные", example = "{\"device\": \"mobile\", \"rating\": 5}")
     private Map<String, Object> metadata;
 }

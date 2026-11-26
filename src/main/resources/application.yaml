@@ -14,8 +14,8 @@ spring:
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: validate
-    open-in-view: false
+      ddl-auto: update
+    open-in-view: true
     show-sql: ${SHOW_SQL:false}
     properties:
       hibernate:

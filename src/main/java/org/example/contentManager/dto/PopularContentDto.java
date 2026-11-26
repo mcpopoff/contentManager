@@ -19,9 +19,9 @@ public class PopularContentDto {
     @Schema(description = "Идентификатор материала", example = "1")
     private Long contentId;
 
-    @Schema(description = "Заголовок материала", example = "Введение в Spring Boot 4")
+    @Schema(description = "Заголовок", example = "Some title")
     private String title;
 
-    @Schema(description = "Количество просмотров за выбранный период", example = "142")
+    @Schema(description = "Количество просмотров", example = "142")
     private Long views;
 }

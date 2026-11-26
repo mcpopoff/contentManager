@@ -12,7 +12,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.contentManager.dto.ContentStatsResponseDto;
-import org.example.contentManager.dto.ErrorResponseDto;
 import org.example.contentManager.dto.PopularContentDto;
 import org.example.contentManager.dto.RecordViewRequestDto;
 import org.example.contentManager.service.ContentStatsService;
@@ -41,12 +40,8 @@ public class StatsController {
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ContentStatsResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные входные данные",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Невалидные входные данные"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @PostMapping("/views")
     public ResponseEntity<ContentStatsResponseDto> recordView(@Valid @RequestBody RecordViewRequestDto dto) {
@@ -61,9 +56,7 @@ public class StatsController {
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = PopularContentDto.class)))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/popular")
     public ResponseEntity<List<PopularContentDto>> getPopular(
@@ -80,12 +73,8 @@ public class StatsController {
             @ApiResponse(responseCode = "200", description = "Успех",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ContentStatsResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Недопустимый тип контента",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "400", description = "Недопустимый тип контента"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     @GetMapping("/views/{contentType}/{contentId}")
     public ResponseEntity<ContentStatsResponseDto> getViewStats(

@@ -11,8 +11,10 @@ import org.example.contentManager.repository.ArticleRepository;
 import org.example.contentManager.repository.CommentRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.List;
@@ -65,19 +67,19 @@ public class ArticleService {
 
         if (dto.getTitle() != null) {
             if (dto.getTitle().trim().isEmpty()) {
-                throw new IllegalArgumentException("Заголовок статьи не должен быть пустым");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Заголовок статьи не должен быть пустым");
             }
             article.setTitle(dto.getTitle().trim());
         }
         if (dto.getContent() != null) {
             if (dto.getContent().trim().isEmpty()) {
-                throw new IllegalArgumentException("Текст статьи не должен быть пустым");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Текст статьи не должен быть пустым");
             }
             article.setContent(dto.getContent().trim());
         }
         if (dto.getAuthor() != null) {
             if (dto.getAuthor().trim().isEmpty()) {
-                throw new IllegalArgumentException("Автор статьи не должен быть пустым");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Автор статьи не должен быть пустым");
             }
             article.setAuthor(dto.getAuthor().trim());
         }
@@ -91,7 +93,7 @@ public class ArticleService {
         if (articleRepository.existsById(id)) {
             articleRepository.deleteById(id);
             try {
-                commentRepository.deleteAllByContentId(id);
+                commentRepository.deleteAllByContentTypeAndContentId("ARTICLE", id);
             } catch (Exception e) {
                 log.warn("Не удалось очистить комментарии для статьи id={}: {}", id, e.getMessage());
             }
