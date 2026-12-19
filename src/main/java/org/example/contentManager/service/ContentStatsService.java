@@ -138,7 +138,7 @@ public class ContentStatsService {
                 default -> "Материал #" + id;
             };
         } catch (Exception e) {
-            log.warn("Не удалось разрешить заголовок для {}:{} - {}", contentType, id, e.getMessage());
+            log.warn("Не удалось определить название для {}:{} - {}", contentType, id, e.getMessage());
             return contentType + " #" + id;
         }
     }

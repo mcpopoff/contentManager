@@ -80,13 +80,24 @@ docker compose down -v
 
 ## Автоматические тесты
 
-Запуск тестов:
+Для запуска интеграционных тестов должен быть запущен Docker (Spring Boot автоматически поднимает сервисы из `compose.yaml`).
+
+Запуск всех тестов:
 ```
 # Windows
 .\mvnw.cmd test
 
 # Linux / macOS
 ./mvnw test
+```
+
+Только модульные тесты (без Docker):
+```
+# Windows
+.\mvnw.cmd test "-Dtest=*ServiceTest"
+
+# Linux / macOS
+./mvnw test -Dtest=*ServiceTest
 ```
 
 ---
